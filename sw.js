@@ -1,57 +1,55 @@
-var CACHE = 'staff-pwa-v1';
-var SHELL = ['./', './index2.html', './manifest.webmanifest'];
-var CDN = [
-  'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
-  'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js',
-  'https://unpkg.com/@babel/standalone@7.24.7/babel.min.js',
-  'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap'
-];
-self.addEventListener('install', function(e){
+// Service worker for the Staff Panel PWA.
+// Bump VERSION every time you push a new index.html so phones pick it up.
+const VERSION = 'v1';
+const SHELL = 'staff-shell-' + VERSION;
+const LIBS  = 'staff-libs-v1';            // React, Babel, SweetAlert, Font Awesome, fonts
+const SHELL_FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const LIB_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'cdnjs.cloudflare.com',
+                   'fonts.googleapis.com', 'fonts.gstatic.com'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.open(CACHE).then(function(c){ return c.addAll(SHELL); })
-      .then(function(){
-        return Promise.all(CDN.map(function(u){
-          return caches.open(CACHE).then(function(c){
-            return fetch(u).then(function(r){ if(r.ok) return c.put(u,r); }).catch(function(){});
-          });
-        }));
-      })
-      .then(function(){ return self.skipWaiting(); })
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('staff-shell-') && k !== SHELL)
+                                    .map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
-self.addEventListener('activate', function(e){
-  e.waitUntil(
-    caches.keys().then(function(ks){
-      return Promise.all(ks.map(function(k){ if(k!==CACHE) return caches.delete(k); }));
-    }).then(function(){ return self.clients.claim(); })
-  );
-});
-self.addEventListener('fetch', function(e){
-  var req = e.request;
-  if(req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if(url.hostname.indexOf('script.google.com')>=0 || url.hostname.indexOf('googleusercontent.com')>=0) return;
-  if(req.mode === 'navigate'){
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;                       // API calls are POST: never touched
+  const url = new URL(req.url);
+  if (url.hostname.endsWith('script.google.com') || url.hostname.endsWith('googleusercontent.com')) return;
+
+  // 1) The app page: network first (so updates arrive), cache when offline
+  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     e.respondWith(
-      fetch(req).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(req, copy); });
+      fetch(req).then(res => {
+        const copy = res.clone();
+        caches.open(SHELL).then(c => c.put('./index.html', copy));
         return res;
-      }).catch(function(){
-        return caches.match(req).then(function(hit){ return hit || caches.match('./index2.html'); });
-      })
+      }).catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
     );
     return;
   }
-  e.respondWith(
-    caches.match(req).then(function(hit){
-      if(hit) return hit;
-      return fetch(req).then(function(res){
-        if(res.ok){ var copy=res.clone(); caches.open(CACHE).then(function(c){ c.put(req,copy); }); }
-        return res;
-      }).catch(function(){ return hit; });
-    })
-  );
+
+  // 2) Libraries / fonts on CDNs: cache first, fill the cache on first online visit
+  if (LIB_HOSTS.includes(url.hostname)) {
+    e.respondWith(
+      caches.open(LIBS).then(c => c.match(req).then(hit =>
+        hit || fetch(req).then(res => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; })
+      ))
+    );
+    return;
+  }
+
+  // 3) Own static files (icons, manifest): cache first
+  if (url.origin === self.location.origin) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  }
 });
