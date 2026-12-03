@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#161b22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Staff Panel">
 <title>School Staff Panel</title>
-<link rel="manifest" href="./manifest.webmanifest">
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
@@ -284,85 +289,51 @@ mark{background:var(--warning);color:#111;border-radius:2px}
 })();
 </script>
 <script>
-if('serviceWorker' in navigator){
-  window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
-  });
-}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){
+  navigator.serviceWorker.register("sw.js").catch(function(){});});}
 </script>
 <script type="text/babel" data-presets="react">
 const {useState,useEffect,useRef,useCallback,useMemo}=React;
 
-/* ---------- PWA TRANSPORT (talks to Apps Script over HTTP) ---------- */
-const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';   // the /exec address from Step 2
-const READ_CACHE = 'STF_READCACHE';
-const NO_CACHE = {stf_getPhotos:1, stf_getMyPhoto:1};
-
-function cacheRead(key){
+// >>> PASTE your Apps Script Web-app URL (ends with /exec) between the quotes <<<
+const API_URL='PASTE_YOUR_WEB_APP_EXEC_URL_HERE';
+async function gsCall(fn,args,rid){
+  if(!API_URL||API_URL.indexOf('PASTE_')===0)throw new Error('API_URL is not set in index.html');
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
+  let res;
   try{
-    const all = JSON.parse(localStorage.getItem(READ_CACHE)||'{}');
-    return all[key] ? all[key].v : null;
-  }catch(e){ return null; }
+    // no Content-Type header on purpose: stays a "simple" request, so no CORS preflight
+    res=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args,rid:rid||''}),signal:ctl.signal,redirect:'follow'});
+  }catch(e){throw new Error(e&&e.name==='AbortError'?'Server timed out':'No connection to server');}
+  finally{clearTimeout(tm);}
+  let r;
+  try{r=await res.json();}catch(e){throw new Error('Bad response from server');}
+  if(/session expired|please log in/i.test(String((r&&r.error)||'')))
+    window.dispatchEvent(new Event('stf-session-lost'));
+  return r;
 }
-function cacheWrite(key, val){
-  if(NO_CACHE[key.split('|')[0]]) return;
-  try{
-    const all = JSON.parse(localStorage.getItem(READ_CACHE)||'{}');
-    all[key] = {v:val, t:Date.now()};
-    const ks = Object.keys(all);
-    if(ks.length > 140){
-      ks.sort((a,b)=>all[a].t-all[b].t);
-      for(let i=0;i<ks.length-140;i++) delete all[ks[i]];
-    }
-    localStorage.setItem(READ_CACHE, JSON.stringify(all));
-  }catch(e){}
-}
-function apiFetch(fn, args){
-  const ctl = ('AbortController' in window) ? new AbortController() : null;
-  const timer = ctl ? setTimeout(()=>ctl.abort(), 20000) : null;
-  return fetch(API_URL, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({fn:fn, args:args}),
-    redirect:'follow',
-    signal: ctl ? ctl.signal : undefined
-  }).then(r => {
-    if(timer) clearTimeout(timer);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.text();
-  }).then(t => {
-    let j; try{ j = JSON.parse(t); }catch(e){ throw new Error('Bad response from server'); }
-    return j;
-  }).catch(e => {
-    if(timer) clearTimeout(timer);
-    throw new Error(e && e.name==='AbortError' ? 'Request timed out' : (e.message||'Network error'));
-  });
-}
-function gsRun(fn, ...args){
-  const key = fn+'|'+JSON.stringify(args);
-  if(navigator.onLine){
-    return apiFetch(fn,args).then(r => {
-      if(/session expired|please log in/i.test(String((r&&r.error)||'')))
-        window.dispatchEvent(new Event('stf-session-lost'));
-      if(r && r.success!==false) cacheWrite(key,r);
-      return r;
-    }).catch(err => {
-      const hit = cacheRead(key);
-      if(hit){ hit._stale = true; return hit; }
-      throw err;
-    });
-  }
-  const hit = cacheRead(key);
-  if(hit){ hit._stale = true; return Promise.resolve(hit); }
-  return Promise.reject(new Error('Offline and this screen has no saved copy yet.'));
-}
+const gsRun=(fn,...args)=>gsCall(fn,args);
+const PC={k:'STF_PC',m:null,_t:0,
+  load(){if(this.m)return this.m;try{this.m=JSON.parse(localStorage.getItem(this.k)||'{}')||{};}catch(e){this.m={};}return this.m;},
+  get(key){const e=this.load()[key];return e?e.v:null;},
+  set(key,v){this.load()[key]={v:v,t:Date.now()};this.save();},
+  save(){clearTimeout(this._t);this._t=setTimeout(()=>{
+    try{localStorage.setItem(this.k,JSON.stringify(this.m));}
+    catch(e){try{const ks=Object.keys(this.m).sort((a,b)=>this.m[a].t-this.m[b].t);
+      ks.slice(0,Math.ceil(ks.length/2)).forEach(x=>delete this.m[x]);
+      localStorage.setItem(this.k,JSON.stringify(this.m));}catch(e2){}}},400);},
+  clear(){this.m={};clearTimeout(this._t);try{localStorage.removeItem(this.k);}catch(e){}}};
+// read screens whose last result is kept on the phone (no photos, no login data)
+const PC_OK=/^stf_(myClasses|getDashboard|getAttendance|getAttendanceDates|getMarksSubjects|getMarksEntry|getStudents|getStudentDetail|getHomework|getLessons|getSyllabus|getClassTests|getTestMarks|getMyPeriods|getDispatch|getTabulation|getNotices|getEvents)$/;
 const SWR=new Map();
 function swrDrop(p){[...SWR.keys()].forEach(k=>{if(!p||k.startsWith(p))SWR.delete(k);});}
 function useSWR(fn,args,enabled){
   const on=enabled!==false, list=args||[], key=fn+'|'+JSON.stringify(list), hit=SWR.get(key);
-  const [data,setData]=useState(hit?hit.val:null);
+  const pcOn=PC_OK.test(fn), ckey=fn+'|'+JSON.stringify(list.slice(1));   // cache key without the token
+  const pc=(!hit&&pcOn)?PC.get(ckey):null;
+  const [data,setData]=useState(hit?hit.val:pc);
   const [error,setError]=useState('');
-  const [loading,setLoading]=useState(on&&!hit);
+  const [loading,setLoading]=useState(on&&!hit&&!pc);
   const seq=useRef(0);
   const load=useCallback(quiet=>{
     if(!on)return;
@@ -372,13 +343,16 @@ function useSWR(fn,args,enabled){
     gsRun(fn,...list).then(r=>{
       if(my!==seq.current)return;
       setLoading(false);
-      if(r&&r.success!==false){SWR.set(key,{val:r});setData(r);}
-      else setError((r&&r.error)||'Could not load');
-    }).catch(e=>{if(my!==seq.current)return;setLoading(false);setError(e.message||String(e));});
+      if(r&&r.success!==false){SWR.set(key,{val:r});if(pcOn)PC.set(ckey,r);setData(r);}
+      else if(!(SWR.get(key)||(pcOn&&PC.get(ckey))))setError((r&&r.error)||'Could not load');
+    }).catch(e=>{if(my!==seq.current)return;setLoading(false);
+      if(!(SWR.get(key)||(pcOn&&PC.get(ckey))))setError(e.message||String(e));});   // offline + cached copy: keep showing it
   },[key,on]);
   useEffect(()=>{
-    const c=SWR.get(key);
-    if(c){setData(c.val);setLoading(false);load(true);}else{setData(null);load(false);}
+    const c=SWR.get(key), p=(!c&&pcOn)?PC.get(ckey):null;
+    if(c){setData(c.val);setLoading(false);load(true);}
+    else if(p){setData(p);setLoading(false);load(true);}
+    else{setData(null);load(false);}
   },[key]);
   return {data,error,loading,refresh:()=>load(false)};
 }
@@ -386,7 +360,7 @@ const Session={
   key:'STF_SESSION',
   read(){try{return JSON.parse(localStorage.getItem(this.key)||'null');}catch(e){return null;}},
   write(s){try{localStorage.setItem(this.key,JSON.stringify(s));}catch(e){}},
-  clear(){try{localStorage.removeItem(this.key);localStorage.removeItem('STF_AVATAR');}catch(e){}}
+  clear(){try{localStorage.removeItem(this.key);localStorage.removeItem('STF_AVATAR');localStorage.removeItem('STF_PC');if(typeof PC!=='undefined')PC.m=null;}catch(e){}}
 };
 function useLocal(key,initial){
   const [v,setV]=useState(()=>{try{const r=localStorage.getItem(key);return r===null?initial:JSON.parse(r);}catch(e){return initial;}});
@@ -410,16 +384,17 @@ const Queue={
   key:'STF_QUEUE',
   read(){try{return JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){return [];}},
   write(l){try{localStorage.setItem(this.key,JSON.stringify(l));}catch(e){}window.dispatchEvent(new Event('stf-queue'));},
-  add(fn,p,label){const l=this.read();l.push({id:'q'+Date.now()+Math.random().toString(36).slice(2,6),fn,p,label:label||fn,at:Date.now()});this.write(l);},
+  add(fn,p,label,rid){const l=this.read();l.push({id:rid||('q'+Date.now()+Math.random().toString(36).slice(2,6)),fn,p,label:label||fn,at:Date.now()});this.write(l);},
   remove(ids){const s=new Set(ids);this.write(this.read().filter(x=>!s.has(x.id)));},
   clear(){this.write([]);},
   count(){return this.read().length;}
 };
 async function stfSave(fn,token,payload,label){
   const n=(payload&&payload.records)?payload.records.length:1;
-  if(!navigator.onLine){Queue.add(fn,payload,label);return {success:true,queued:true,saved:n};}
-  try{return await gsRun(fn,token,payload);}
-  catch(e){Queue.add(fn,payload,label);return {success:true,queued:true,saved:n,error:e.message};}
+  const rid='q'+Date.now()+Math.random().toString(36).slice(2,6);
+  if(!navigator.onLine){Queue.add(fn,payload,label,rid);return {success:true,queued:true,saved:n};}
+  try{return await gsCall(fn,[token,payload],rid);}
+  catch(e){Queue.add(fn,payload,label,rid);return {success:true,queued:true,saved:n,error:e.message};}
 }
 async function stfFlush(token){
   const list=Queue.read();
@@ -1466,8 +1441,13 @@ function App(){
       window.removeEventListener('stf-queue',q);window.removeEventListener('stf-session-lost',lost);};
   },[]);
   useEffect(()=>{
-    if(!me||!me.token||!online||!Queue.count())return;
-    stfFlush(me.token).then(r=>{if(r.done){toast('success',r.done+' offline change(s) synced');swrDrop();setTick(t=>t+1);}}).catch(()=>{});
+    if(!me||!me.token||!Queue.count())return;
+    let busy=false;
+    const run=()=>{if(busy||!navigator.onLine||!Queue.count())return;busy=true;
+      stfFlush(me.token).then(r=>{if(r.done){toast('success',r.done+' offline change(s) synced');swrDrop();setTick(t=>t+1);}})
+        .catch(()=>{}).finally(()=>{busy=false;});};
+    run();const iv=setInterval(run,45000);   // "online" can be true with no data, so keep retrying
+    return ()=>clearInterval(iv);
   },[online,me&&me.token,qn]);
   const open=async(id,arg)=>{if(!(await confirmLeave()))return;setScreenArg(arg||'');setScreen(id);setTab('more');};
   const back=async()=>{if(!(await confirmLeave()))return;setScreen(null);setScreenArg('');};
