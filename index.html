@@ -2,913 +2,1597 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1330">
-<title>Offline Register — Hello Academy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161b22">
+<title>School Staff Panel</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
 <style>
 :root{
-  --ink-900:#070b1a;--ink-800:#0e1330;--ink-700:#151b41;--ink-600:#1d2450;--ink-500:#2a3266;
-  --line:#333c72;--line-soft:#242c58;--surface:#131938;--surface-2:#1a2145;
-  --seal:#e0a325;--seal-hot:#f7cb5c;--present:#0f9b8e;--absent:#d94436;--holiday:#7b5cd6;
-  --sync:#3b6fe0;--ok:#2fa36b;--warn:#e0a325;--danger:#d94436;--info:#3b6fe0;
-  --tx:#eef1fb;--dim:#a9b1d6;--faint:#767ea8;--scrim:rgba(4,7,20,.74);
-  --rail:330px;--pad:11px;--fs:14.5px;
-  --chrome:linear-gradient(135deg,#151b41,#1d2350 42%,#241f4d 74%,#121838);
-  --gseal:linear-gradient(135deg,#e0a325,#f7cb5c 55%,#cf8a17);
-  --gsync:linear-gradient(135deg,#3b6fe0,#7b5cd6);
+  --bg:#f0f2f5;--card-bg:#fff;--text:#1a1a2e;--text-secondary:#666;
+  --primary:#2980b9;--primary-light:#3498db;--accent:#e74c3c;--success:#27ae60;
+  --warning:#f39c12;--border:#d5d9de;--hover:rgba(0,0,0,.05);
+  --shadow:0 2px 8px rgba(0,0,0,.1);--formula-blue:#0066cc;
+  --input-bg:#fff;--input-border:#ccc;--header-bg:#fff;
+  --cell-bg:#fff;--cell-locked:#f3f6fa;--th-bg:#34495e;
+  --present:#27ae60;--absent:#e74c3c;--holiday:#9b59b6;
+  --btn-off:#dfe3e8;--btn-off-text:#6b7280;
+  --warn-bg:#fff3cd;--warn-text:#856404;--warn-border:#ffe69c;
+  --bad-bg:#fdecea;--bad-text:#721c24;--bad-border:#f5c6cb;
+  --ok-bg:#d4edda;--ok-text:#155724;--ok-border:#c3e6cb;
+  --hi-bg:#eaf7ef;--overlay:rgba(0,0,0,.55);--tab-h:62px;
 }
-body.day{
-  --ink-900:#e7e2d3;--ink-800:#f6f3ea;--ink-700:#fffdf7;--ink-600:#f1ecdd;--ink-500:#e2dbc8;
-  --line:#cdc4ac;--line-soft:#ded6c0;--surface:#fffdf7;--surface-2:#f4f0e3;
-  --tx:#1d2130;--dim:#5d6478;--faint:#8b91a4;--scrim:rgba(40,34,20,.42);
-  --chrome:linear-gradient(135deg,#fffdf7,#f3eedf 45%,#efe7d3);
+.dark-mode{
+  --bg:#0f0f1a;--card-bg:#1a1a2e;--text:#e0e0e0;--text-secondary:#aaa;
+  --primary:#58a6ff;--primary-light:#79b8ff;--accent:#f85149;--success:#3fb950;
+  --warning:#d29922;--border:#30363d;--hover:rgba(255,255,255,.05);
+  --shadow:0 2px 8px rgba(0,0,0,.4);--formula-blue:#79b8ff;
+  --input-bg:#0d1117;--input-border:#30363d;--header-bg:#161b22;
+  --cell-bg:#0d1117;--cell-locked:#151b23;--th-bg:#21262d;
+  --present:#3fb950;--absent:#f85149;--holiday:#a371f7;
+  --btn-off:#3a4150;--btn-off-text:#9aa3b2;
+  --warn-bg:#3a2a10;--warn-text:#f0c674;--warn-border:#6b4f1d;
+  --bad-bg:#2a1416;--bad-text:#ffb4ab;--bad-border:#5c2327;
+  --ok-bg:#12291b;--ok-text:#7ee2a8;--ok-border:#1f5133;
+  --hi-bg:#12291b;--overlay:rgba(0,0,0,.7);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:Inter,system-ui,sans-serif;background:var(--ink-900);color:var(--tx);
-  font-size:14px;overflow:hidden;-webkit-font-smoothing:antialiased}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(1000px 600px at 8% -12%,rgba(59,111,224,.20),transparent 62%),
-  radial-gradient(880px 520px at 96% 0%,rgba(123,92,214,.18),transparent 60%),
-  radial-gradient(720px 460px at 70% 112%,rgba(224,163,37,.11),transparent 62%)}
-body.day::before{opacity:.3}
-.sc{scrollbar-width:thin;scrollbar-color:var(--ink-500) transparent}
-.sc::-webkit-scrollbar{width:11px;height:11px}
-.sc::-webkit-scrollbar-track{background:rgba(6,10,26,.5)}
-body.day .sc::-webkit-scrollbar-track{background:rgba(180,170,145,.25)}
-.sc::-webkit-scrollbar-thumb{background:var(--gsync);border-radius:9px;border:2px solid rgba(6,10,26,.7)}
-body.day .sc::-webkit-scrollbar-thumb{border-color:rgba(255,253,247,.85)}
-.sc::-webkit-scrollbar-thumb:hover{background:var(--gseal)}
-.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh}
-.top{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:10px 13px;
-  padding-top:calc(10px + env(safe-area-inset-top));background:var(--chrome);border-bottom:1px solid var(--line)}
-.crest{width:35px;height:35px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
-  background:var(--gseal);box-shadow:0 6px 18px -6px rgba(224,163,37,.7)}
-.crest svg{width:21px;height:21px}
-.brand{min-width:0;line-height:1.15}
-.brand b{font-family:Fraunces,Georgia,serif;font-size:15.5px;font-weight:800;display:block;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand span{font-size:10px;letter-spacing:.85px;text-transform:uppercase;color:var(--faint);font-weight:600}
-.grow{flex:1}
-.net{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:11.5px;
-  font-weight:700;border:1px solid var(--line);background:rgba(6,10,26,.45);white-space:nowrap}
-body.day .net{background:rgba(255,255,255,.6)}
-.dot{width:8px;height:8px;border-radius:50%}
-.net.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(47,163,107,.22)}
-.net.off .dot{background:var(--danger);box-shadow:0 0 0 3px rgba(217,68,54,.22)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;
-  border-radius:9px;border:1px solid var(--line);background:rgba(6,10,26,.45);color:var(--tx);
-  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
-  transition:transform .12s,background .16s,border-color .16s}
-body.day .btn{background:rgba(255,255,255,.7)}
-.btn:hover{border-color:var(--sync);transform:translateY(-1px)}
-.btn:disabled{opacity:.45;cursor:default;transform:none}
-.btn.seal{background:var(--gseal);color:#2a1c02;border-color:rgba(247,203,92,.6);font-weight:700}
-.btn.sync{background:var(--gsync);color:#fff;border-color:rgba(123,92,214,.55)}
-.btn svg{width:14px;height:14px;flex:0 0 auto}
-.body{flex:1;display:flex;min-height:0}
-.rail{width:var(--rail);flex:0 0 auto;overflow-y:auto;padding:13px 13px 26px;
-  background:linear-gradient(180deg,rgba(14,19,48,.96),rgba(7,11,26,.98));border-right:1px solid var(--line)}
-body.day .rail{background:linear-gradient(180deg,rgba(255,253,247,.96),rgba(240,235,222,.98))}
-.rail h2{font-family:Fraunces,serif;font-size:13.5px;margin-bottom:11px;padding-bottom:9px;
-  border-bottom:1px dashed var(--line-soft);display:flex;align-items:center;gap:8px}
-.rail h2 em{margin-left:auto;font-style:normal;font-size:9px;letter-spacing:.8px;text-transform:uppercase;
-  color:var(--seal-hot);border:1px solid rgba(224,163,37,.4);background:rgba(224,163,37,.1);padding:3px 6px;border-radius:5px}
-.grp{margin-bottom:14px;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;background:rgba(6,10,26,.35)}
-body.day .grp{background:rgba(255,255,255,.55)}
-.grp>h3{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:10px;font-weight:700;
-  letter-spacing:1px;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line-soft);
-  background:linear-gradient(90deg,rgba(59,111,224,.16),rgba(123,92,214,.06))}
-.grp>h3 i{width:6px;height:6px;border-radius:50%;background:var(--seal);flex:0 0 auto}
-.grp .in{padding:11px}
-.ctl{margin-bottom:11px}
-.ctl:last-child{margin-bottom:0}
-.ctl label{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--dim);margin-bottom:5px}
-.ctl label b{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--seal-hot)}
-input[type=range]{width:100%;height:22px;-webkit-appearance:none;background:transparent;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;
-  background:linear-gradient(90deg,var(--sync),var(--holiday))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
-  background:var(--gseal);margin-top:-5.5px;border:2px solid var(--ink-800);box-shadow:0 2px 8px rgba(0,0,0,.5)}
-input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--sync),var(--holiday))}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--seal);border:2px solid var(--ink-800)}
-select,input[type=text],input[type=date],input[type=number]{width:100%;padding:8px 10px;border-radius:8px;
-  font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--ink-700);color:var(--tx);outline:none}
-body.day select,body.day input{background:#fff}
-select:focus,input:focus{border-color:var(--sync)}
-.sw{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line-soft);
-  border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;margin-bottom:8px;background:rgba(6,10,26,.3)}
-body.day .sw{background:rgba(255,255,255,.5)}
-.sw:last-child{margin-bottom:0}
-.sw .track{width:36px;height:20px;border-radius:11px;background:var(--ink-500);position:relative;
-  flex:0 0 auto;transition:background .18s}
-.sw .track::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
-  background:#fff;transition:transform .18s}
-.sw.on .track{background:var(--gseal)}
-.sw.on .track::after{transform:translateX(16px)}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.tabs{flex:0 0 auto;display:flex;gap:0;padding:0 12px;background:var(--chrome);border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{border:none;background:transparent;color:var(--dim);font:inherit;font-size:12.5px;font-weight:600;
-  padding:11px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px}
-.tabs button.on{color:var(--tx);border-bottom-color:var(--seal)}
-.tabs .cnt{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 6px;border-radius:9px;
-  background:var(--ink-500);color:var(--tx)}
-.tabs button.on .cnt{background:var(--gseal);color:#2a1c02}
-.work{flex:1;overflow-y:auto;padding:13px 13px calc(20px + env(safe-area-inset-bottom))}
-.wrap{max-width:900px;margin:0 auto}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
-.card h4{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.bar:last-child{margin-bottom:0}
-.bar select,.bar input{width:auto;min-width:130px;flex:1}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-family:Fraunces,serif;font-size:25px;line-height:1.1}
-.stat span{font-size:10.5px;color:var(--dim);font-weight:600}
-.row{padding:var(--pad) 0;border-bottom:1px solid var(--line-soft)}
-.row:last-child{border-bottom:none}
-.row .top1{display:flex;align-items:flex-start;gap:9px;margin-bottom:7px}
-.row .roll{width:28px;flex:0 0 auto;text-align:center;font-family:'JetBrains Mono',monospace;
-  font-size:12.5px;font-weight:700;color:var(--faint)}
-.row .nm{flex:1;min-width:0;font-size:var(--fs);font-weight:600;line-height:1.3;word-break:break-word;cursor:pointer}
-.row .nm:hover{color:var(--seal-hot)}
-.row .sub{display:block;font-size:10.5px;font-weight:400;color:var(--faint);margin-top:1px}
-.row .acts{display:flex;align-items:center;gap:8px;padding-left:37px}
-.tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;flex:0 0 auto}
-.tag.pend{background:rgba(224,163,37,.16);color:var(--seal-hot);border:1px solid rgba(224,163,37,.4)}
-.tag.done{background:rgba(47,163,107,.14);color:#68d69c;border:1px solid rgba(47,163,107,.35)}
-.pb{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;font:inherit;font-size:13.5px;
-  font-weight:700;background:var(--ink-500);color:var(--dim);flex:0 0 auto;transition:transform .1s}
-.pb:active{transform:scale(.92)}
-.pb.p.on{background:var(--present);color:#fff}
-.pb.a.on{background:var(--absent);color:#fff}
-.pb.h.on{background:var(--holiday);color:#fff}
-.pb.cl{width:auto;padding:0 12px;border-radius:21px;font-size:12px;margin-left:auto}
-.mk{width:74px;padding:8px 6px;text-align:center;font-size:15px;font-weight:700;flex:0 0 auto}
-.mk.bad{border-color:var(--danger);background:rgba(217,68,54,.12);color:#ffb4ab}
-.mk.pend{box-shadow:inset 0 0 0 2px var(--seal)}
-.mini{padding:5px 9px;font-size:11px;border-radius:7px;border:1px solid var(--line);
-  background:var(--ink-600);color:var(--tx);cursor:pointer;font:inherit;font-size:11px;font-weight:600}
-body.day .mini{background:#fff}
-.empty{padding:30px 14px;text-align:center;color:var(--faint);font-size:13px}
-.note{font-size:11.5px;color:var(--dim);line-height:1.5;margin:7px 0}
-.box{padding:9px 11px;border-radius:10px;font-size:12px;margin-bottom:10px;border:1px solid}
-.box.w{background:rgba(224,163,37,.12);color:var(--seal-hot);border-color:rgba(224,163,37,.35)}
-.box.e{background:rgba(217,68,54,.12);color:#ffb4ab;border-color:rgba(217,68,54,.35)}
-.box.s{background:rgba(47,163,107,.12);color:#68d69c;border-color:rgba(47,163,107,.35)}
-.ob{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line-soft)}
-.ob:last-child{border-bottom:none}
-.ob .ic{width:28px;height:28px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-size:12px}
-.ob .tx{flex:1;min-width:0}
-.ob .t1{font-size:12.5px;font-weight:600;word-break:break-word}
-.ob .t2{font-size:10.5px;color:var(--faint);margin-top:2px;font-family:'JetBrains Mono',monospace}
-.ob .t3{font-size:11px;color:#ffb4ab;margin-top:3px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chip{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;
-  border:1px solid var(--line);background:var(--ink-600);color:var(--dim)}
-body.day .chip{background:#fff}
-.chip.on{background:var(--gsync);color:#fff;border-color:transparent}
-.log{max-height:150px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.65}
-.log div{padding:2px 0;border-bottom:1px dotted var(--line-soft);color:var(--dim)}
-.log b{color:var(--seal-hot);font-weight:500}
-.drawer{position:fixed;inset:0;z-index:200;background:var(--scrim);display:flex;justify-content:flex-end}
-.drawer .panel{width:min(400px,94vw);height:100%;overflow-y:auto;background:var(--ink-800);
-  border-left:1px solid var(--line);padding:16px}
-.drawer h3{font-family:Fraunces,serif;font-size:18px;margin-bottom:4px}
-.kv{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12.5px}
-.kv span{color:var(--faint);min-width:96px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));
-  z-index:300;display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:12px;
-  background:var(--ink-600);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:12.5px}
-@media(max-width:900px){
-  .body{flex-direction:column}
-  .rail{width:100%;order:2;max-height:44vh;border-right:none;border-top:1px solid var(--line)}
-  .main{order:1;flex:1;min-height:0}
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
+body{font-family:'Segoe UI','Noto Sans Devanagari',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;overflow:hidden}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.login-wrap{position:fixed;inset:0;z-index:9999;overflow:hidden;padding:16px;
+  background:linear-gradient(135deg,#1a1a2e,#16213e 50%,#0f3460);
+  display:flex;align-items:center;justify-content:center}
+.bubble{position:absolute;bottom:-120px;border-radius:50%;opacity:.4;animation:rise 12s infinite ease-in;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.8),rgba(255,255,255,.1))}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:.4}100%{transform:translateY(-120vh) scale(.3);opacity:0}}
+.login-box{position:relative;width:min(420px,94vw);padding:32px 26px;text-align:center;color:#fff;
+  border-radius:20px;background:rgba(255,255,255,.1);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.login-logo{width:86px;height:86px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px;
+  background:rgba(255,255,255,.12)}
+.login-box .e2{font-size:19px;font-weight:700;line-height:1.3}
+.login-box .e3{font-size:13px;opacity:.8;margin-bottom:6px}
+.login-box .bsdate{font-size:12px;opacity:.85;margin-bottom:14px}
+.login-box h2{font-size:20px;margin-bottom:16px}
+.login-box input[type=text],.login-box input[type=password]{width:100%;padding:13px 15px;margin-bottom:12px;
+  font-size:15px;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;
+  background:rgba(0,0,0,.25);outline:none}
+.login-box input::placeholder{color:rgba(255,255,255,.45)}
+.show-pass{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;
+  color:rgba(255,255,255,.75);margin-bottom:14px;cursor:pointer}
+.login-btn{width:100%;padding:14px;border:none;border-radius:10px;cursor:pointer;font-size:16px;
+  font-weight:600;color:#fff;background:linear-gradient(135deg,#2980b9,#6dd5fa)}
+.login-btn:disabled{opacity:.6}
+.login-err{margin-bottom:12px;padding:9px;border-radius:8px;font-size:13px;color:#ffb4ab;
+  background:rgba(231,76,60,.2);border:1px solid rgba(231,76,60,.45)}
+.app{display:flex;flex-direction:column;height:100vh}
+.hdr{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:10px 12px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  background:var(--header-bg);border-bottom:1px solid var(--border)}
+.avatar{width:42px;height:42px;border-radius:50%;flex-shrink:0;object-fit:cover;
+  border:1px solid var(--border);background:var(--cell-locked)}
+.avatar.ini{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-light))}
+.htx{flex:1;min-width:0}
+.h1{font-size:15.5px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2{font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:40px;height:40px;flex-shrink:0;border-radius:10px;cursor:pointer;font-size:15px;
+  border:1px solid var(--border);background:var(--card-bg);color:var(--text);
+  display:inline-flex;align-items:center;justify-content:center;position:relative}
+.qbadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.subhdr{flex:0 0 auto;display:flex;align-items:center;gap:11px;padding:9px 12px;
+  background:var(--header-bg);border-bottom:1px solid var(--border)}
+.subhdr .stitle{font-size:16px;font-weight:700}
+.offline-bar{flex:0 0 auto;padding:6px 12px;font-size:12px;display:flex;gap:8px;align-items:center;
+  background:var(--warn-bg);color:var(--warn-text);border-bottom:1px solid var(--warn-border)}
+.content{flex:1;overflow-y:auto;padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+.content.with-save{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:100;height:var(--tab-h);
+  padding-bottom:env(safe-area-inset-bottom);display:flex;
+  background:var(--header-bg);border-top:1px solid var(--border)}
+.tabbar button{flex:1;border:none;background:transparent;cursor:pointer;color:var(--text-secondary);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-family:inherit;font-size:11.5px;font-weight:600}
+.tabbar button i{font-size:19px}
+.tabbar button.on{color:var(--primary)}
+.more-group{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;font-weight:700;
+  color:var(--text-secondary);margin:16px 2px 8px}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;
+  padding:14px 8px;cursor:pointer;text-align:center;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:8px;min-height:92px}
+.tile i{font-size:22px;color:var(--primary)}
+.tile span{font-size:11.5px;font-weight:600;line-height:1.25}
+.tbadge{position:absolute;top:6px;right:6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:14px;
+  margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;min-height:42px;
+  border-radius:10px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;
+  border:1px solid var(--border);background:var(--primary);color:#fff}
+.btn:disabled{opacity:.5}
+.btn-secondary{background:var(--card-bg);color:var(--text)}
+.btn-success{background:var(--success);border-color:var(--success);color:#fff}
+.btn-danger{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-purple{background:#8e44ad;border-color:#8e44ad;color:#fff}
+.mini{padding:6px 10px;font-size:11.5px;border-radius:7px;cursor:pointer;font-family:inherit;
+  border:1px solid var(--border);background:var(--card-bg);color:var(--text);white-space:nowrap}
+.btn-icon{width:32px;height:32px;border-radius:8px;cursor:pointer;border:1px solid var(--border);
+  background:var(--card-bg);color:var(--text)}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pill{font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;
+  background:var(--btn-off);color:var(--btn-off-text)}
+.chip{font-size:11px;padding:3px 9px;border-radius:7px;white-space:nowrap;border:1px solid var(--border);
+  background:var(--cell-locked);color:var(--text-secondary)}
+select,input[type=text],input[type=number],input[type=date],input[type=password],textarea{
+  padding:10px 11px;min-height:42px;border-radius:10px;font-size:14px;font-family:inherit;
+  border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--primary)}
+textarea{width:100%;resize:vertical}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fg label{font-size:11.5px;font-weight:600;color:var(--text-secondary)}
+.fg input,.fg select{width:100%}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{border:none;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:12.5px;
+  font-weight:600;background:var(--card-bg);color:var(--text)}
+.seg button.on{background:var(--primary);color:#fff}
+.savebar{position:fixed;left:0;right:0;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));z-index:95;
+  display:flex;gap:10px;align-items:center;padding:10px 12px;
+  background:var(--header-bg);border-top:1px solid var(--border)}
+.savebar .btn-success{flex:1;min-height:48px;font-size:15px}
+.savebar .btn-secondary{min-height:48px;padding:10px 14px}
+.save-badge{font-size:11px;padding:3px 10px;border-radius:20px;white-space:nowrap;
+  background:var(--btn-off);color:var(--btn-off-text)}
+.save-badge.saved{background:var(--ok-bg);color:var(--ok-text)}
+.save-badge.error{background:var(--bad-bg);color:var(--bad-text)}
+.save-badge.dirty{background:var(--warn-bg);color:var(--warn-text)}
+.warn-box{padding:9px 12px;border-radius:10px;font-size:12.5px;margin-bottom:10px;
+  background:var(--warn-bg);color:var(--warn-text);border:1px solid var(--warn-border)}
+.bad-box{padding:9px 12px;border-radius:10px;font-size:12.5px;margin-bottom:10px;
+  background:var(--bad-bg);color:var(--bad-text);border:1px solid var(--bad-border)}
+.ok-box{padding:9px 12px;border-radius:10px;font-size:12.5px;margin-bottom:10px;
+  background:var(--ok-bg);color:var(--ok-text);border:1px solid var(--ok-border)}
+.grid-note{font-size:11.5px;color:var(--text-secondary);line-height:1.5;margin:6px 0}
+.empty{padding:26px 14px;text-align:center;color:var(--text-secondary);font-size:13.5px}
+.dash-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:560px){.dash-cards{grid-template-columns:repeat(4,1fr)}}
+.dash-card{background:var(--card-bg);border:1px solid var(--border);border-radius:12px;padding:12px;
+  box-shadow:var(--shadow);text-align:center}
+.dash-card .lbl{font-size:11.5px;color:var(--text-secondary);font-weight:600}
+.dash-card .val{font-size:27px;font-weight:700;line-height:1.15}
+.absent-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.absent-grid{grid-template-columns:repeat(2,1fr)}}
+.abs-card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--card-bg)}
+.abs-card h4{font-size:13.5px;margin-bottom:8px;color:var(--primary);display:flex;gap:8px;align-items:center}
+.absent-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.absent-item:last-child{border-bottom:none}
+.absent-item .no{width:26px;height:26px;border-radius:50%;flex-shrink:0;background:var(--absent);color:#fff;
+  font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.absent-item .nm{flex:1;min-width:0;font-weight:500}
+.absent-item .rg{font-size:10.5px;color:var(--text-secondary);font-weight:400}
+.absent-item .ph{font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+.attrow{padding:9px 0;border-bottom:1px solid var(--border)}
+.attrow:last-child{border-bottom:none}
+.attrow-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:7px}
+.attrow-top .roll{width:30px;flex-shrink:0;text-align:center;font-size:13px;font-weight:700;color:var(--text-secondary)}
+.attrow-top .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.3;word-break:break-word}
+.attrow-top .rg{display:block;margin-top:1px;font-size:10.5px;font-weight:400;color:var(--text-secondary)}
+.attrow-top .pill{flex-shrink:0;font-size:10px;padding:2px 8px;background:var(--warn-bg);color:var(--warn-text)}
+.attrow-btns{display:flex;align-items:center;gap:9px;padding-left:39px}
+.attrow-btns .stbtn.cl{margin-left:auto}
+.stbtn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0;
+  font-family:inherit;font-size:14px;font-weight:700;background:var(--btn-off);color:var(--btn-off-text)}
+.stbtn.p.on{background:var(--present);color:#fff}
+.stbtn.a.on{background:var(--absent);color:#fff}
+.stbtn.h.on{background:var(--holiday);color:#fff}
+.stbtn.cl{width:auto;padding:0 13px;border-radius:22px;font-size:13px}
+.stbtn:disabled{opacity:.55}
+.mkrow{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)}
+.mkrow:last-child{border-bottom:none}
+.mkrow .roll{width:30px;text-align:center;flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--text-secondary)}
+.mkrow .nm{flex:1;min-width:0;font-size:13.5px;font-weight:500}
+.mkrow .rg{font-size:10.5px;color:var(--text-secondary);font-weight:400}
+.mkin{width:76px;min-height:42px;padding:6px;text-align:center;font-size:15px;font-weight:600;flex-shrink:0}
+.mkin.bad{border-color:var(--accent);background:var(--bad-bg);color:var(--bad-text)}
+.mkin.dirty{box-shadow:inset 0 0 0 2px var(--warning)}
+.abbtn{width:44px;min-height:42px;padding:0;font-size:12px;flex-shrink:0}
+.fmstrip{display:flex;gap:14px;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--cell-locked);
+  border:1px solid var(--border);color:var(--formula-blue);font-weight:700;font-size:13.5px}
+.fm-sub{font-size:9.5px;font-weight:400;opacity:.85}
+.grid-wrap{overflow:auto;max-height:62vh;background:var(--cell-bg);border:1px solid var(--border);border-radius:12px}
+table.grid{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
+table.grid th,table.grid td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:7px 9px;height:36px;background:var(--cell-bg);white-space:nowrap}
+table.grid th{position:sticky;top:0;z-index:3;text-align:left;background:var(--th-bg);color:#fff;font-weight:600}
+table.grid td.locked{background:var(--cell-locked);color:var(--formula-blue);font-weight:600}
+table.grid td.ctr,table.grid th.ctr{text-align:center}
+table.grid th.pin,table.grid td.pin{position:sticky;z-index:2}
+table.grid th.pin{z-index:5}
+table.grid tr.hi-row td{background:var(--hi-bg);font-weight:700}
+.fail-mark{color:var(--accent);font-weight:700}
+.strong{font-weight:700}
+.item-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.item-row:last-child{border-bottom:none}
+.item-row .itx{flex:1;min-width:0}
+.it1{font-size:13.5px;font-weight:600;line-height:1.3;word-break:break-word}
+.it2{font-size:11.5px;color:var(--text-secondary);margin-top:2px;line-height:1.4}
+.item-row .irt{flex-shrink:0;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.day-block{margin-bottom:10px}
+.day-block h4{font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;
+  padding-bottom:5px;border-bottom:1px solid var(--border)}
+.period-row{display:flex;gap:9px;align-items:center;padding:7px 0;font-size:13px}
+.period-row .pn{width:26px;height:26px;border-radius:7px;flex-shrink:0;background:var(--cell-locked);
+  color:var(--formula-blue);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.period-row .pt{flex:1;min-width:0}
+.period-row .pm{font-size:11px;color:var(--text-secondary);white-space:nowrap}
+.queue-item{display:flex;gap:9px;align-items:flex-start;padding:8px 0;font-size:12.5px;border-bottom:1px solid var(--border)}
+.sp-wrap{position:relative;width:100%}
+.sp-wrap>input{width:100%;padding:10px 32px 10px 11px}
+.sp-spin{position:absolute;right:11px;top:13px;font-size:12px;color:var(--text-secondary)}
+.sp-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:80;background:var(--card-bg);
+  border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);max-height:280px;overflow:auto}
+.sp-item{padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.sp-item span{font-size:11px;color:var(--text-secondary)}
+.sp-none{padding:11px 12px;font-size:12px;color:var(--text-secondary)}
+mark{background:var(--warning);color:#111;border-radius:2px}
+.fold-h{cursor:pointer;user-select:none}
+.kv-grid{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:560px){.kv-grid{grid-template-columns:1fr 1fr}}
+.kv .k{font-size:11px;color:var(--text-secondary);font-weight:600}
+.kv .v{font-size:13.5px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+.exam-sum{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:2px 0 8px;color:var(--text-secondary)}
+.exam-sum b{color:var(--text)}
+.bs-tag{font-size:12px;color:var(--formula-blue);font-weight:600}
+.modal-back{position:fixed;inset:0;z-index:15000;padding:14px;background:var(--overlay);
+  display:flex;align-items:center;justify-content:center}
+.modal-box{background:var(--card-bg);color:var(--text);border-radius:16px;width:min(560px,96vw);
+  max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.4)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;
+  border-bottom:1px solid var(--border);font-size:14px}
+.modal-body{flex:1;overflow-y:auto;padding:14px 15px}
+.modal-foot{display:flex;gap:9px;justify-content:flex-end;padding:12px 15px;border-top:1px solid var(--border)}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="top">
-    <div class="crest"><svg viewBox="0 0 24 24" fill="none" stroke="#2a1c02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1 2 2 5 2s5-1 5-2v-5"/></svg></div>
-    <div class="brand"><b>Offline Register</b><span>Hello Academy · Birgunj-13</span></div>
-    <div class="grow"></div>
-    <div class="net on" id="net"><span class="dot"></span><span id="netTx">Online</span></div>
-    <button class="btn" id="installBtn" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>Install</button>
-    <button class="btn sync" id="syncBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0114-5m2 5a8 8 0 01-14 5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Sync <span id="syncCnt"></span></button>
-  </div>
-
-  <div class="body">
-    <aside class="rail sc">
-      <h2>Sync engine <em>live</em></h2>
-
-      <div class="grp"><h3><i></i>Connection</h3><div class="in">
-        <div class="sw on" id="swNet"><span class="track"></span><span>Internet connected</span></div>
-        <div class="sw on" id="swAuto"><span class="track"></span><span>Auto-sync when online</span></div>
-        <div class="ctl"><label>Retry every <b id="vInt">8s</b></label>
-          <input type="range" id="rInt" min="3" max="60" step="1" value="8"></div>
-        <div class="ctl"><label>Records per batch <b id="vBat">5</b></label>
-          <input type="range" id="rBat" min="1" max="20" step="1" value="5"></div>
-        <div class="ctl"><label>Give up after <b id="vRet">5</b> tries</label>
-          <input type="range" id="rRet" min="1" max="10" step="1" value="5"></div>
-      </div></div>
-
-      <div class="grp"><h3><i></i>Sheet endpoint</h3><div class="in">
-        <div class="ctl"><label>Apps Script /exec URL</label>
-          <input type="text" id="iUrl" placeholder="leave blank = built-in simulator"></div>
-        <div class="ctl"><label>Server delay <b id="vLat">450ms</b></label>
-          <input type="range" id="rLat" min="0" max="2500" step="50" value="450"></div>
-        <div class="ctl"><label>Failure rate <b id="vFail">0%</b></label>
-          <input type="range" id="rFail" min="0" max="100" step="5" value="0"></div>
-        <div class="ctl"><label>If the row already changed</label>
-          <select id="sConflict">
-            <option value="local">Keep my offline entry</option>
-            <option value="server">Keep the sheet value</option>
-            <option value="flag">Flag for review</option>
-          </select></div>
-        <div class="note" id="epNote">Simulator active — every sync lands in the ledger below.</div>
-      </div></div>
-
-      <div class="grp"><h3><i></i>Appearance</h3><div class="in">
-        <div class="ctl"><label>Row density</label>
-          <select id="sDens"><option value="cosy">Cosy</option><option value="compact">Compact</option></select></div>
-        <div class="ctl"><label>Theme</label>
-          <select id="sTheme"><option value="night">Night register</option><option value="day">Day register</option></select></div>
-        <div class="ctl"><label>Name size <b id="vFs">14.5px</b></label>
-          <input type="range" id="rFs" min="12" max="19" step="0.5" value="14.5"></div>
-      </div></div>
-
-      <div class="grp"><h3><i></i>Actions</h3><div class="in">
-        <div class="bar">
-          <button class="btn seal" id="aRand" style="flex:1">Randomise day</button>
-          <button class="btn" id="aReset" style="flex:1">Clear day</button>
-        </div>
-        <div class="bar">
-          <button class="btn" id="aExport" style="flex:1">Export JSON</button>
-          <button class="btn" id="aWipe" style="flex:1">Reset all data</button>
-        </div>
-      </div></div>
-
-      <div class="grp"><h3><i></i>Activity</h3><div class="in">
-        <div class="log sc" id="log"></div>
-      </div></div>
-    </aside>
-
-    <main class="main">
-      <div class="tabs">
-        <button class="on" data-tab="att">Attendance <span class="cnt" id="cAtt">0</span></button>
-        <button data-tab="marks">Marks <span class="cnt" id="cMk">0</span></button>
-        <button data-tab="out">Outbox <span class="cnt" id="cOut">0</span></button>
-        <button data-tab="sheet">Sheet ledger</button>
-      </div>
-      <div class="work sc"><div class="wrap" id="view"></div></div>
-    </main>
-  </div>
-</div>
-<div id="drawerHost"></div>
-<div id="toastHost"></div>
-
+<div id="root"></div>
 <script>
 (function(){
-'use strict';
-
-/* ---------- seed: real Nursery-A / Nursery-B / PG-A register ---------- */
-var SEED=[
- ['S0021',1,'Reyansh Manoj Singh','Nursery','A','Manoj Singh','98XX000009'],
- ['S0022',2,'Diya Maya Karki','Nursery','A','Bikash Karki','98XX000010'],
- ['S0023',3,'Advik Ramesh Rai','Nursery','A','Ramesh Rai','98XX000011'],
- ['S0024',4,'Kavya Sita Pandey','Nursery','A','Suresh Pandey','98XX000012'],
- ['S0025',5,'Rohan Deepak Basnet','Nursery','A','Deepak Basnet','98XX000013'],
- ['S0026',6,'Meera Shree Koirala','Nursery','A','Hari Koirala','98XX000014'],
- ['S0027',7,'Kabir Suraj Gupta','Nursery','A','Suraj Gupta','98XX000015'],
- ['S0028',8,'Nisha Parvati Tamang','Nursery','A','Pemba Tamang','98XX000016'],
- ['S0029',9,'Aryan Krishna Yadav','Nursery','A','Krishna Yadav','98XX000017'],
- ['S0030',10,'Aarohi Manisha Bhandari','Nursery','A','Rajesh Bhandari','98XX000018'],
- ['S0031',1,'Vihaan Sanjay Chaudhary','Nursery','B','Sanjay Chaudhary','98XX000019'],
- ['S0032',2,'Pooja Radha Mishra','Nursery','B','Anil Mishra','98XX000020'],
- ['S0033',3,'Dhruv Anil Bista','Nursery','B','Anil Bista','98XX000021'],
- ['S0034',4,'Isha Sunita Ghimire','Nursery','B','Tek Ghimire','98XX000022'],
- ['S0001',1,'Ram Narayan Pandit','PG','A','Krishna Pandit','98XX000001'],
- ['S0002',2,'Shyam Sundar Pandit','PG','A','Ram Pandit','98XX000002'],
- ['S0003',3,'Ravy Kumar Pandit','PG','A','Laxman Pandit','98XX000003'],
- ['S0004',4,'Nitesh Kumar Prajapati','PG','A','Bijay Prajapati','98XX000004']
-].map(function(r){return {reg:r[0],roll:r[1],name:r[2],cls:r[3],sec:r[4],father:r[5],phone:r[6]};});
-
-var SUBJECTS=[
- {key:'S1_TH',label:'English (TH)',fm:25},
- {key:'S2_TH',label:'Nepali (TH)',fm:25},
- {key:'S3_TH',label:'Mathematics (TH)',fm:50},
- {key:'S4_TH',label:'Science (TH)',fm:25},
- {key:'S4_PR',label:'Science (PR)',fm:25}
-];
-var EXAMS=[{id:'E1',name:'1st Unit Test'},{id:'E2',name:'2nd Unit Test'},{id:'E3',name:'Half Yearly'}];
-
-/* ---------- persistent state ---------- */
-var KEY='offlineRegister.v1';
-var S=load();
-function load(){
-  try{
-    var raw=localStorage.getItem(KEY);
-    if(raw){var o=JSON.parse(raw);if(o&&o.students)return o;}
-  }catch(e){}
-  return {students:SEED,att:{},marks:{},outbox:[],ledger:[],log:[],
-    set:{net:true,auto:true,interval:8,batch:5,retries:5,latency:450,fail:0,
-         conflict:'local',dens:'cosy',theme:'night',fs:14.5,url:''}};
-}
-var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-},120);}
-
-var UI={tab:'att',date:today(),cls:'Nursery',sec:'A',find:'',sort:'roll',
-  exam:'E1',subj:'S1_TH',outFilter:'all',drawer:null};
-function today(){var d=new Date(),z=function(n){return String(n).padStart(2,'0');};
-  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function uid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function now(){return new Date().toLocaleTimeString();}
-
-function log(msg,kind){
-  S.log.unshift({t:now(),m:msg,k:kind||'info'});
-  if(S.log.length>60)S.log.length=60;
-  save();paintLog();
-}
-function paintLog(){
-  var el=document.getElementById('log');if(!el)return;
-  el.innerHTML=S.log.map(function(l){
-    return '<div><b>'+esc(l.t)+'</b> '+esc(l.m)+'</div>';
-  }).join('')||'<div>Waiting for activity…</div>';
-}
-
-/* ---------- toast + undo ---------- */
-var toastT=null,undoFn=null;
-function toast(msg,undo){
-  undoFn=undo||null;
-  var h=document.getElementById('toastHost');
-  h.innerHTML='<div class="toast"><span>'+esc(msg)+'</span>'+
-    (undo?'<button class="mini" id="undoBtn">Undo</button>':'')+'</div>';
-  if(undo)document.getElementById('undoBtn').onclick=function(){
-    var f=undoFn;clearToast();if(f)f();};
-  clearTimeout(toastT);toastT=setTimeout(clearToast,undo?6000:2600);
-}
-function clearToast(){document.getElementById('toastHost').innerHTML='';undoFn=null;}
-
-/* ---------- queue ---------- */
-function enqueue(kind,label,payload){
-  S.outbox.push({id:uid(),kind:kind,label:label,payload:payload,at:Date.now(),
-    tries:0,state:'pending',error:'',nextAt:0});
-  save();log('Queued · '+label,'queue');paintCounts();
-  if(S.set.net&&S.set.auto)setTimeout(runSync,220);
-}
-function pending(){return S.outbox.filter(function(o){return o.state==='pending'||o.state==='failed';});}
-
-/* ---------- transport: real endpoint or simulator ---------- */
-function send(rec){
-  var url=String(S.set.url||'').trim();
-  if(url){
-    return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify(rec.payload),redirect:'follow'})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
-      .then(function(t){
-        var j;try{j=JSON.parse(t);}catch(e){throw new Error('Response was not JSON');}
-        if(j.result==='error')throw new Error(j.message||'Sheet refused the write');
-        return j;
-      });
+  var shown=false;
+  function show(msg){
+    if(shown)return; shown=true;
+    var r=document.getElementById('root'); if(!r)return;
+    r.innerHTML='<div style="padding:20px;font-family:Segoe UI,Arial;color:#1a1a2e">'+
+      '<h2 style="margin:0 0 8px">Panel could not start</h2>'+
+      '<pre style="white-space:pre-wrap;background:#fdecea;color:#721c24;padding:12px;border-radius:8px;'+
+      'font-size:12px;overflow:auto;max-height:60vh">'+String(msg).replace(/[<>&]/g,'')+'</pre></div>';
   }
-  return new Promise(function(res,rej){
-    setTimeout(function(){
-      if(!S.set.net)return rej(new Error('No connection'));
-      if(Math.random()*100<S.set.fail)return rej(new Error('Simulated server timeout'));
-      var p=rec.payload;
-      var exist=S.ledger.filter(function(x){return x.key===p.keyLabel;})[0];
-      if(exist&&S.set.conflict==='server'){
-        res({result:'success',action:'kept-server'});return;
-      }
-      if(exist&&S.set.conflict==='flag'){
-        exist.flag=true;exist.value=p.value;exist.at=Date.now();
-        res({result:'success',action:'flagged'});save();return;
-      }
-      if(exist){exist.value=p.value;exist.at=Date.now();exist.flag=false;}
-      else S.ledger.push({key:p.keyLabel,sheet:p.sheet,value:p.value,at:Date.now(),flag:false});
-      save();res({result:'success',action:exist?'updated':'inserted'});
-    },Number(S.set.latency));
-  });
-}
-
-var syncing=false;
-function runSync(){
-  if(syncing)return;
-  if(!S.set.net){toast('Offline — entries stay on this device');return;}
-  var q=pending().filter(function(o){return o.nextAt<=Date.now();}).slice(0,Number(S.set.batch));
-  if(!q.length){paintCounts();return;}
-  syncing=true;paintCounts();
-  log('Sync started · '+q.length+' record(s)','sync');
-  var i=0;
-  (function next(){
-    if(i>=q.length){
-      syncing=false;save();paintCounts();render();
-      var left=pending().length;
-      log(left?('Sync ended · '+left+' still pending'):'Sync complete · everything landed',left?'warn':'ok');
-      if(!left)toast('All offline entries synced to the sheet');
-      return;
-    }
-    var rec=q[i++];rec.state='sending';paintCounts();
-    send(rec).then(function(r){
-      rec.state='done';rec.error='';rec.doneAt=Date.now();rec.action=r.action||'written';
-      log('Written · '+rec.label,'ok');
-    }).catch(function(e){
-      rec.tries++;rec.error=e.message||'Failed';
-      if(rec.tries>=Number(S.set.retries)){rec.state='dead';log('Gave up · '+rec.label,'err');}
-      else{rec.state='failed';rec.nextAt=Date.now()+Math.min(60000,Math.pow(2,rec.tries)*1000);
-        log('Retry '+rec.tries+' · '+rec.label,'warn');}
-    }).then(function(){save();paintCounts();next();});
-  })();
-}
-
-/* ---------- data helpers ---------- */
-function roster(){
-  return S.students.filter(function(s){return s.cls===UI.cls&&s.sec===UI.sec;});
-}
-function sections(){
-  var m={};S.students.forEach(function(s){m[s.cls+'|'+s.sec]=1;});
-  return Object.keys(m).map(function(k){var a=k.split('|');return {cls:a[0],sec:a[1]};});
-}
-function attKey(reg){return UI.date+'|'+reg;}
-function mkKey(reg){return UI.exam+'|'+UI.subj+'|'+reg;}
-function attVal(reg){var r=S.att[attKey(reg)];return r?r.v:'';}
-function mkVal(reg){var r=S.marks[mkKey(reg)];return r?r.v:'';}
-function attDirty(reg){var r=S.att[attKey(reg)];return !!(r&&r.dirty);}
-function mkDirty(reg){var r=S.marks[mkKey(reg)];return !!(r&&r.dirty);}
-
-function setAtt(reg,v){
-  var k=attKey(reg),before=S.att[k]?S.att[k].v:'';
-  if(v==='')delete S.att[k];else S.att[k]={v:v,at:Date.now(),dirty:true};
-  save();render();
-  return function(){if(before==='')delete S.att[k];else S.att[k]={v:before,at:Date.now(),dirty:true};save();render();};
-}
-function setMark(reg,v){
-  var k=mkKey(reg),before=S.marks[k]?S.marks[k].v:'';
-  if(v==='')delete S.marks[k];else S.marks[k]={v:v,at:Date.now(),dirty:true};
-  save();
-  return function(){if(before==='')delete S.marks[k];else S.marks[k]={v:before,at:Date.now(),dirty:true};save();render();};
-}
-
-/* explicit Save — nothing is queued until this is pressed */
-function saveAttendance(){
-  var list=roster().filter(function(s){return attDirty(s.reg);});
-  if(!list.length){toast('Nothing new to save');return;}
-  list.forEach(function(s){
-    var v=attVal(s.reg);
-    enqueue('attendance',UI.date+' · '+s.name+' → '+(v||'cleared'),{
-      sheet:'Attendance',keyLabel:UI.date+'|'+s.reg,
-      key:{'Date':UI.date,'Reg. No':s.reg},
-      values:{'Status':v},ifNotFound:'updateOnly',value:v,
-      clientSyncId:uid(),clientSavedAt:new Date().toISOString()
-    });
-    S.att[attKey(s.reg)].dirty=false;
-  });
-  save();render();toast(list.length+' attendance mark(s) saved');
-}
-function saveMarks(){
-  var list=roster().filter(function(s){return mkDirty(s.reg);});
-  if(!list.length){toast('Nothing new to save');return;}
-  var bad=list.filter(function(s){return !markOk(mkVal(s.reg));});
-  if(bad.length){toast(bad.length+' mark(s) invalid — fix the red boxes');return;}
-  var sub=SUBJECTS.filter(function(x){return x.key===UI.subj;})[0];
-  list.forEach(function(s){
-    var v=mkVal(s.reg);
-    enqueue('marks',UI.exam+' · '+sub.label+' · '+s.name+' → '+(v||'cleared'),{
-      sheet:UI.exam,keyLabel:UI.exam+'|'+UI.subj+'|'+s.reg,
-      key:{'Reg. No':s.reg,'Exam':UI.exam,'Subject':UI.subj},
-      values:{'Mark':v},ifNotFound:'updateOnly',value:v,
-      clientSyncId:uid(),clientSavedAt:new Date().toISOString()
-    });
-    S.marks[mkKey(s.reg)].dirty=false;
-  });
-  save();render();toast(list.length+' mark(s) saved');
-}
-function markOk(v){
-  if(v==='')return true;
-  if(/^ab$/i.test(String(v).trim()))return true;
-  if(!/^-?\d+(\.\d+)?$/.test(String(v).trim()))return false;
-  var n=Number(v),sub=SUBJECTS.filter(function(x){return x.key===UI.subj;})[0];
-  return n>=0&&n<=sub.fm;
-}
-
-/* ---------- rendering ---------- */
-function paintCounts(){
-  var p=pending().length;
-  document.getElementById('cAtt').textContent=roster().filter(function(s){return attDirty(s.reg);}).length;
-  document.getElementById('cMk').textContent=roster().filter(function(s){return mkDirty(s.reg);}).length;
-  document.getElementById('cOut').textContent=p;
-  document.getElementById('syncCnt').textContent=p?('('+p+')'):'';
-  document.getElementById('syncBtn').disabled=syncing||!p;
-  var n=document.getElementById('net');
-  n.className='net '+(S.set.net?'on':'off');
-  document.getElementById('netTx').textContent=syncing?'Syncing…':(S.set.net?'Online':'Offline');
-}
-
-function visibleRoster(){
-  var q=UI.find.trim().toLowerCase();
-  var list=roster().filter(function(s){
-    return !q||(s.name+' '+s.reg+' '+s.roll).toLowerCase().indexOf(q)>=0;
-  });
-  if(UI.sort==='name')list.sort(function(a,b){return a.name.localeCompare(b.name);});
-  else if(UI.sort==='status')list.sort(function(a,b){
-    return (attVal(a.reg)||'zz').localeCompare(attVal(b.reg)||'zz');});
-  else list.sort(function(a,b){return a.roll-b.roll;});
-  return list;
-}
-
-function render(){
-  var v=document.getElementById('view');
-  if(UI.tab==='att')v.innerHTML=viewAtt();
-  else if(UI.tab==='marks')v.innerHTML=viewMarks();
-  else if(UI.tab==='out')v.innerHTML=viewOut();
-  else v.innerHTML=viewSheet();
-  bindView();paintCounts();
-}
-
-function pickers(){
-  var secs=sections();
-  return '<div class="bar">'+
-    '<select id="pSec">'+secs.map(function(o){
-      return '<option value="'+o.cls+'|'+o.sec+'"'+(o.cls===UI.cls&&o.sec===UI.sec?' selected':'')+'>'+
-        esc(o.cls)+'-'+esc(o.sec)+'</option>';}).join('')+'</select>'+
-    '<input type="text" id="pFind" placeholder="Search name or Reg. No…" value="'+esc(UI.find)+'">'+
-    '<select id="pSort">'+
-      '<option value="roll"'+(UI.sort==='roll'?' selected':'')+'>Roll order</option>'+
-      '<option value="name"'+(UI.sort==='name'?' selected':'')+'>Name A–Z</option>'+
-      '<option value="status"'+(UI.sort==='status'?' selected':'')+'>Unmarked first</option>'+
-    '</select></div>';
-}
-
-function viewAtt(){
-  var list=visibleRoster(),all=roster();
-  var c={P:0,A:0,H:0,'':0};
-  all.forEach(function(s){c[attVal(s.reg)]=(c[attVal(s.reg)]||0)+1;});
-  var dirty=all.filter(function(s){return attDirty(s.reg);}).length;
-  return '<div class="card">'+
-    '<div class="bar"><input type="date" id="pDate" value="'+esc(UI.date)+'">'+
-      '<span class="note" style="margin:0">Saved on this device until you press Save.</span></div>'+
-    pickers()+'</div>'+
-    '<div class="stats">'+
-      '<div class="stat"><b style="color:var(--present)">'+c.P+'</b><span>Present</span></div>'+
-      '<div class="stat"><b style="color:var(--absent)">'+c.A+'</b><span>Absent</span></div>'+
-      '<div class="stat"><b style="color:var(--holiday)">'+c.H+'</b><span>Holiday</span></div>'+
-      '<div class="stat"><b style="color:var(--faint)">'+c['']+'</b><span>Unmarked</span></div>'+
-    '</div>'+
-    '<div class="card"><div class="bar">'+
-      '<button class="btn" data-all="P">All P</button>'+
-      '<button class="btn" data-all="A">All A</button>'+
-      '<button class="btn" data-all="H">All H</button>'+
-      '<button class="btn" data-all="">Clear</button>'+
-      '<button class="btn seal" id="doSaveAtt" style="margin-left:auto"'+(dirty?'':' disabled')+'>Save'+(dirty?' ('+dirty+')':'')+'</button>'+
-    '</div>'+
-    (list.length?list.map(function(s){
-      var v=attVal(s.reg);
-      return '<div class="row"><div class="top1">'+
-        '<span class="roll">'+s.roll+'</span>'+
-        '<span class="nm" data-open="'+esc(s.reg)+'">'+esc(s.name)+
-          '<span class="sub">'+esc(s.reg)+' · '+esc(s.father)+'</span></span>'+
-        (attDirty(s.reg)?'<span class="tag pend">unsaved</span>':'')+
-      '</div><div class="acts">'+
-        '<button class="pb p'+(v==='P'?' on':'')+'" data-att="'+esc(s.reg)+'" data-v="P">P</button>'+
-        '<button class="pb a'+(v==='A'?' on':'')+'" data-att="'+esc(s.reg)+'" data-v="A">A</button>'+
-        '<button class="pb h'+(v==='H'?' on':'')+'" data-att="'+esc(s.reg)+'" data-v="H">H</button>'+
-        '<button class="pb cl" data-att="'+esc(s.reg)+'" data-v="">clear</button>'+
-      '</div></div>';
-    }).join(''):'<div class="empty">No student matches that search.</div>')+
-    '</div>';
-}
-
-function viewMarks(){
-  var list=visibleRoster(),sub=SUBJECTS.filter(function(x){return x.key===UI.subj;})[0];
-  var dirty=roster().filter(function(s){return mkDirty(s.reg);}).length;
-  return '<div class="card">'+
-    '<div class="bar">'+
-      '<select id="pExam">'+EXAMS.map(function(e){
-        return '<option value="'+e.id+'"'+(e.id===UI.exam?' selected':'')+'>'+esc(e.id+' · '+e.name)+'</option>';}).join('')+'</select>'+
-      '<select id="pSubj">'+SUBJECTS.map(function(s){
-        return '<option value="'+s.key+'"'+(s.key===UI.subj?' selected':'')+'>'+esc(s.label)+'</option>';}).join('')+'</select>'+
-      '<span class="tag done">FM '+sub.fm+'</span>'+
-    '</div>'+pickers()+
-    '<div class="note">One class, one section, one subject. TH and PR are separate entries. Number 0–'+sub.fm+', or <b>Ab</b>.</div>'+
-    '</div>'+
-    '<div class="card"><div class="bar">'+
-      '<button class="btn seal" id="doSaveMk" style="margin-left:auto"'+(dirty?'':' disabled')+'>Save'+(dirty?' ('+dirty+')':'')+'</button>'+
-    '</div>'+
-    (list.length?list.map(function(s){
-      var v=mkVal(s.reg),ok=markOk(v);
-      return '<div class="row"><div class="acts" style="padding-left:0">'+
-        '<span class="roll">'+s.roll+'</span>'+
-        '<span class="nm" data-open="'+esc(s.reg)+'" style="flex:1">'+esc(s.name)+
-          '<span class="sub">'+esc(s.reg)+(ok?'':' · invalid entry')+'</span></span>'+
-        (mkDirty(s.reg)?'<span class="tag pend">unsaved</span>':'')+
-        '<input class="mk'+(ok?'':' bad')+(mkDirty(s.reg)?' pend':'')+'" data-mk="'+esc(s.reg)+'" value="'+esc(v)+'" inputmode="decimal">'+
-        '<button class="mini" data-ab="'+esc(s.reg)+'">Ab</button>'+
-      '</div></div>';
-    }).join(''):'<div class="empty">No student matches that search.</div>')+
-    '</div>';
-}
-
-function viewOut(){
-  var f=UI.outFilter;
-  var list=S.outbox.slice().reverse().filter(function(o){
-    if(f==='all')return true;
-    if(f==='pending')return o.state==='pending'||o.state==='failed'||o.state==='sending';
-    if(f==='done')return o.state==='done';
-    return o.state==='dead';
-  });
-  var counts={all:S.outbox.length,
-    pending:S.outbox.filter(function(o){return o.state==='pending'||o.state==='failed'||o.state==='sending';}).length,
-    done:S.outbox.filter(function(o){return o.state==='done';}).length,
-    dead:S.outbox.filter(function(o){return o.state==='dead';}).length};
-  var col={pending:'var(--seal)',sending:'var(--sync)',failed:'var(--warn)',done:'var(--ok)',dead:'var(--danger)'};
-  var ico={pending:'◷',sending:'↻',failed:'!',done:'✓',dead:'✕'};
-  return '<div class="card">'+
-    '<div class="chips">'+['all','pending','done','dead'].map(function(k){
-      return '<span class="chip'+(f===k?' on':'')+'" data-of="'+k+'">'+k+' ('+counts[k]+')</span>';}).join('')+'</div>'+
-    '<div class="bar">'+
-      '<button class="btn sync" id="oSync">Retry pending now</button>'+
-      '<button class="btn" id="oClear">Clear completed</button>'+
-      '<button class="btn" id="oExport">Export payloads</button>'+
-    '</div>'+
-    '<div class="note">Each entry keeps its own retry count and back-off timer. A record only leaves this list after the sheet confirms it.</div>'+
-    '</div>'+
-    '<div class="card">'+
-    (list.length?list.map(function(o){
-      return '<div class="ob">'+
-        '<span class="ic" style="background:'+col[o.state]+'22;color:'+col[o.state]+';border:1px solid '+col[o.state]+'55">'+ico[o.state]+'</span>'+
-        '<div class="tx"><div class="t1">'+esc(o.label)+'</div>'+
-          '<div class="t2">'+esc(o.state)+' · tries '+o.tries+' · '+new Date(o.at).toLocaleTimeString()+'</div>'+
-          (o.error?'<div class="t3">'+esc(o.error)+'</div>':'')+
-          (o.action?'<div class="t2" style="color:#68d69c">sheet '+esc(o.action)+'</div>':'')+
-        '</div>'+
-        '<div style="display:flex;flex-direction:column;gap:5px">'+
-          (o.state==='failed'||o.state==='dead'?'<button class="mini" data-retry="'+o.id+'">Retry</button>':'')+
-          (o.state!=='sending'?'<button class="mini" data-drop="'+o.id+'">Discard</button>':'')+
-        '</div></div>';
-    }).join(''):'<div class="empty">Nothing here. Mark attendance or enter marks, then press Save.</div>')+
-    '</div>';
-}
-
-function viewSheet(){
-  var rows=S.ledger.slice().sort(function(a,b){return b.at-a.at;});
-  return '<div class="card"><h4>What has actually landed in the sheet</h4>'+
-    '<div class="note">This is the server side of the loop. With an Apps Script URL entered above, writes go to your real Google Sheet instead and this ledger stays empty.</div></div>'+
-    '<div class="card">'+
-    (rows.length?rows.map(function(r){
-      return '<div class="ob"><span class="ic" style="background:rgba(47,163,107,.14);color:#68d69c;border:1px solid rgba(47,163,107,.35)">✓</span>'+
-        '<div class="tx"><div class="t1">'+esc(r.sheet)+' · '+esc(r.key)+'</div>'+
-        '<div class="t2">value: '+esc(r.value||'(cleared)')+' · '+new Date(r.at).toLocaleTimeString()+'</div></div>'+
-        (r.flag?'<span class="tag pend">review</span>':'<span class="tag done">written</span>')+'</div>';
-    }).join(''):'<div class="empty">Nothing written yet. Press Save on a tab, then watch it arrive.</div>')+
-    '</div>';
-}
-
-/* ---------- view bindings ---------- */
-function bindView(){
-  var q=function(id){return document.getElementById(id);};
-  var sec=q('pSec');if(sec)sec.onchange=function(){var a=this.value.split('|');UI.cls=a[0];UI.sec=a[1];render();};
-  var f=q('pFind');if(f)f.oninput=function(){UI.find=this.value;var p=this.selectionStart;render();
-    var n=document.getElementById('pFind');if(n){n.focus();n.setSelectionRange(p,p);}};
-  var s=q('pSort');if(s)s.onchange=function(){UI.sort=this.value;render();};
-  var d=q('pDate');if(d)d.onchange=function(){UI.date=this.value;render();};
-  var e=q('pExam');if(e)e.onchange=function(){UI.exam=this.value;render();};
-  var sb=q('pSubj');if(sb)sb.onchange=function(){UI.subj=this.value;render();};
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-all]'),function(b){
-    b.onclick=function(){
-      var v=this.getAttribute('data-all'),snap=JSON.stringify(S.att),list=roster();
-      list.forEach(function(x){var k=attKey(x.reg);
-        if(v==='')delete S.att[k];else S.att[k]={v:v,at:Date.now(),dirty:true};});
-      save();render();
-      toast(v?('All '+list.length+' marked '+v):'Day cleared',function(){
-        S.att=JSON.parse(snap);save();render();toast('Restored');});
-    };
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-att]'),function(b){
-    b.onclick=function(){
-      var reg=this.getAttribute('data-att'),v=this.getAttribute('data-v');
-      var undo=setAtt(reg,v);
-      toast((v||'Cleared')+' · '+nameOf(reg),undo);
-    };
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-mk]'),function(inp){
-    inp.oninput=function(){setMark(this.getAttribute('data-mk'),this.value);
-      var pos=this.selectionStart;render();
-      var again=document.querySelector('[data-mk="'+inp.getAttribute('data-mk')+'"]');
-      if(again){again.focus();try{again.setSelectionRange(pos,pos);}catch(e){}}};
-    inp.onkeydown=function(ev){
-      if(ev.key!=='Enter')return;ev.preventDefault();
-      var all=document.querySelectorAll('[data-mk]'),i=Array.prototype.indexOf.call(all,this);
-      if(all[i+1]){all[i+1].focus();all[i+1].select();}
-    };
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'),function(b){
-    b.onclick=function(){var reg=this.getAttribute('data-ab');var u=setMark(reg,'Ab');render();toast('Absent · '+nameOf(reg),u);};
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(el){
-    el.onclick=function(){openDrawer(this.getAttribute('data-open'));};
-  });
-  var sa=q('doSaveAtt');if(sa)sa.onclick=saveAttendance;
-  var sm=q('doSaveMk');if(sm)sm.onclick=saveMarks;
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-of]'),function(c){
-    c.onclick=function(){UI.outFilter=this.getAttribute('data-of');render();};
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-retry]'),function(b){
-    b.onclick=function(){var id=this.getAttribute('data-retry');
-      S.outbox.forEach(function(o){if(o.id===id){o.state='pending';o.tries=0;o.nextAt=0;o.error='';}});
-      save();render();runSync();};
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-drop]'),function(b){
-    b.onclick=function(){
-      var id=this.getAttribute('data-drop'),snap=S.outbox.slice();
-      S.outbox=S.outbox.filter(function(o){return o.id!==id;});save();render();
-      toast('Record discarded',function(){S.outbox=snap;save();render();toast('Restored');});
-    };
-  });
-  var os=q('oSync');if(os)os.onclick=function(){
-    S.outbox.forEach(function(o){if(o.state==='failed'||o.state==='dead'){o.state='pending';o.nextAt=0;}});
-    save();render();runSync();};
-  var oc=q('oClear');if(oc)oc.onclick=function(){
-    var snap=S.outbox.slice();
-    S.outbox=S.outbox.filter(function(o){return o.state!=='done';});save();render();
-    toast('Completed records cleared',function(){S.outbox=snap;save();render();});};
-  var oe=q('oExport');if(oe)oe.onclick=exportJSON;
-}
-function nameOf(reg){var s=S.students.filter(function(x){return x.reg===reg;})[0];return s?s.name:reg;}
-
-/* ---------- drawer ---------- */
-function openDrawer(reg){
-  var s=S.students.filter(function(x){return x.reg===reg;})[0];if(!s)return;
-  var hist=S.outbox.filter(function(o){return o.payload.keyLabel.indexOf(reg)>=0;}).slice(-6).reverse();
-  var h=document.getElementById('drawerHost');
-  h.innerHTML='<div class="drawer" id="dw"><div class="panel sc">'+
-    '<div class="bar"><h3 style="flex:1">'+esc(s.name)+'</h3>'+
-    '<button class="mini" id="dwX">Close</button></div>'+
-    '<div class="kv"><span>Reg. No</span><b>'+esc(s.reg)+'</b></div>'+
-    '<div class="kv"><span>Class</span><b>'+esc(s.cls+'-'+s.sec)+'</b></div>'+
-    '<div class="kv"><span>Roll</span><b>'+s.roll+'</b></div>'+
-    '<div class="kv"><span>Father</span><b>'+esc(s.father)+'</b></div>'+
-    '<div class="kv"><span>Contact</span><b>'+esc(s.phone)+'</b></div>'+
-    '<div class="kv"><span>Today</span><b>'+(attVal(reg)||'unmarked')+'</b></div>'+
-    '<h4 style="margin:14px 0 8px;font-size:12.5px">Recent sync activity</h4>'+
-    (hist.length?hist.map(function(o){
-      return '<div class="kv"><span>'+esc(o.state)+'</span><b style="font-weight:500">'+esc(o.label)+'</b></div>';
-    }).join(''):'<div class="note">No activity for this student yet.</div>')+
-    '</div></div>';
-  document.getElementById('dwX').onclick=closeDrawer;
-  document.getElementById('dw').onclick=function(ev){if(ev.target===this)closeDrawer();};
-}
-function closeDrawer(){document.getElementById('drawerHost').innerHTML='';}
-
-/* ---------- export ---------- */
-function exportJSON(){
-  var body={exportedAt:new Date().toISOString(),endpoint:S.set.url||'(simulator)',
-    pending:pending().map(function(o){return o.payload;}),
-    all:S.outbox.map(function(o){return {state:o.state,tries:o.tries,payload:o.payload};})};
-  var blob=new Blob([JSON.stringify(body,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='offline-register-payloads.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
-  toast('Payloads exported');
-}
-
-/* ---------- rail controls ---------- */
-function bindRail(){
-  var q=function(id){return document.getElementById(id);};
-  var swNet=q('swNet'),swAuto=q('swAuto');
-  function paintSw(){swNet.className='sw'+(S.set.net?' on':'');swAuto.className='sw'+(S.set.auto?' on':'');}
-  swNet.onclick=function(){S.set.net=!S.set.net;save();paintSw();paintCounts();
-    log(S.set.net?'Connection restored':'Connection dropped',S.set.net?'ok':'warn');
-    if(S.set.net&&S.set.auto)runSync();};
-  swAuto.onclick=function(){S.set.auto=!S.set.auto;save();paintSw();
-    log('Auto-sync '+(S.set.auto?'on':'off'));if(S.set.auto&&S.set.net)runSync();};
-
-  function range(id,vid,key,fmt){
-    var el=q(id),out=q(vid);
-    el.value=S.set[key];out.textContent=fmt(S.set[key]);
-    el.oninput=function(){S.set[key]=Number(this.value);out.textContent=fmt(this.value);save();
-      if(key==='fs')document.documentElement.style.setProperty('--fs',this.value+'px');
-      if(key==='url')paintEp();};
-  }
-  range('rInt','vInt','interval',function(v){return v+'s';});
-  range('rBat','vBat','batch',function(v){return v;});
-  range('rRet','vRet','retries',function(v){return v;});
-  range('rLat','vLat','latency',function(v){return v+'ms';});
-  range('rFail','vFail','fail',function(v){return v+'%';});
-  range('rFs','vFs','fs',function(v){return v+'px';});
-
-  var url=q('iUrl');url.value=S.set.url;
-  url.oninput=function(){S.set.url=this.value.trim();save();paintEp();};
-  function paintEp(){
-    q('epNote').innerHTML=S.set.url
-      ? 'Live endpoint — records POST to your Apps Script and write to the real sheet.'
-      : 'Simulator active — every sync lands in the ledger below.';
-  }
-  paintEp();
-
-  var cf=q('sConflict');cf.value=S.set.conflict;
-  cf.onchange=function(){S.set.conflict=this.value;save();log('Conflict rule · '+this.value);};
-  var dn=q('sDens');dn.value=S.set.dens;
-  dn.onchange=function(){S.set.dens=this.value;save();applyLook();};
-  var th=q('sTheme');th.value=S.set.theme;
-  th.onchange=function(){S.set.theme=this.value;save();applyLook();};
-
-  q('aRand').onclick=function(){
-    var snap=JSON.stringify(S.att);
-    roster().forEach(function(s){
-      var r=Math.random(),v=r<0.78?'P':(r<0.94?'A':'H');
-      S.att[attKey(s.reg)]={v:v,at:Date.now(),dirty:true};
-    });
-    save();render();toast('Day randomised — still unsaved',function(){
-      S.att=JSON.parse(snap);save();render();});
-  };
-  q('aReset').onclick=function(){
-    var snap=JSON.stringify(S.att);
-    roster().forEach(function(s){delete S.att[attKey(s.reg)];});
-    save();render();toast('Day cleared',function(){S.att=JSON.parse(snap);save();render();});
-  };
-  q('aExport').onclick=exportJSON;
-  q('aWipe').onclick=function(){
-    var snap=JSON.stringify(S);
-    S.att={};S.marks={};S.outbox=[];S.ledger=[];S.log=[];save();render();paintLog();
-    toast('All local data reset',function(){S=JSON.parse(snap);save();render();paintLog();toast('Restored');});
-  };
-  paintSw();
-}
-function applyLook(){
-  document.body.classList.toggle('day',S.set.theme==='day');
-  document.documentElement.style.setProperty('--pad',S.set.dens==='compact'?'7px':'11px');
-  document.documentElement.style.setProperty('--fs',S.set.fs+'px');
-}
-
-/* ---------- tabs ---------- */
-Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){
-  b.onclick=function(){
-    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.remove('on');});
-    this.classList.add('on');UI.tab=this.getAttribute('data-tab');render();
-  };
-});
-document.getElementById('syncBtn').onclick=runSync;
-
-/* ---------- real connectivity ---------- */
-window.addEventListener('online',function(){S.set.net=true;save();
-  document.getElementById('swNet').className='sw on';paintCounts();
-  log('Browser reports online','ok');if(S.set.auto)runSync();});
-window.addEventListener('offline',function(){S.set.net=false;save();
-  document.getElementById('swNet').className='sw';paintCounts();
-  log('Browser reports offline','warn');});
-
-/* ---------- timer ---------- */
-setInterval(function(){
-  if(S.set.net&&S.set.auto&&!syncing&&pending().length)runSync();
-},Math.max(3,Number(S.set.interval))*1000);
-
-/* ---------- manifest (inline, no separate file needed) ---------- */
-(function(){
-  var icon='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0e1330"/><path d="M96 192l160-72 160 72-160 72-160-72z" fill="#e0a325"/><path d="M160 246v86c0 26 43 46 96 46s96-20 96-46v-86" fill="none" stroke="#3b6fe0" stroke-width="26" stroke-linecap="round"/></svg>');
-  var base=location.href.split('#')[0].split('?')[0];
-  var scope=base.slice(0,base.lastIndexOf('/')+1);
-  var man={name:'Offline Register — Hello Academy',short_name:'Register',
-    start_url:base,scope:scope,display:'standalone',orientation:'any',
-    background_color:'#070b1a',theme_color:'#0e1330',
-    icons:[{src:icon,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
-  var link=document.createElement('link');link.rel='manifest';
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
-  document.head.appendChild(link);
+  window.addEventListener('error',function(e){show((e.message||'Error')+(e.lineno?'\nLine '+e.lineno:''));});
+  setTimeout(function(){var r=document.getElementById('root');
+    if(r&&!r.childElementCount)show('Nothing rendered after 10 seconds.');},10000);
 })();
-
-/* ---------- service worker ---------- */
+</script>
+<script>
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').then(function(){
-    log('Service worker ready · app opens offline','ok');
-  }).catch(function(){
-    log('sw.js not found — data still works offline, app shell will not','warn');
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
   });
 }
-var deferred=null;
-window.addEventListener('beforeinstallprompt',function(e){
-  e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='';
-});
-document.getElementById('installBtn').onclick=function(){
-  if(!deferred)return;deferred.prompt();
-  deferred.userChoice.then(function(){deferred=null;
-    document.getElementById('installBtn').style.display='none';});
-};
+</script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
 
-/* ---------- boot ---------- */
-if(!navigator.onLine)S.set.net=false;
-applyLook();bindRail();paintLog();render();
-log('Register opened · '+roster().length+' students on roll');
-if(S.set.net&&S.set.auto&&pending().length)setTimeout(runSync,700);
+/* ---------- PWA TRANSPORT (talks to Apps Script over HTTP) ---------- */
+const API_URL = 'PASTE_YOUR_EXEC_URL_HERE';   // the /exec address from Step 2
+const READ_CACHE = 'STF_READCACHE';
+const NO_CACHE = {stf_getPhotos:1, stf_getMyPhoto:1};
+
+function cacheRead(key){
+  try{
+    const all = JSON.parse(localStorage.getItem(READ_CACHE)||'{}');
+    return all[key] ? all[key].v : null;
+  }catch(e){ return null; }
+}
+function cacheWrite(key, val){
+  if(NO_CACHE[key.split('|')[0]]) return;
+  try{
+    const all = JSON.parse(localStorage.getItem(READ_CACHE)||'{}');
+    all[key] = {v:val, t:Date.now()};
+    const ks = Object.keys(all);
+    if(ks.length > 140){
+      ks.sort((a,b)=>all[a].t-all[b].t);
+      for(let i=0;i<ks.length-140;i++) delete all[ks[i]];
+    }
+    localStorage.setItem(READ_CACHE, JSON.stringify(all));
+  }catch(e){}
+}
+function apiFetch(fn, args){
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const timer = ctl ? setTimeout(()=>ctl.abort(), 20000) : null;
+  return fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({fn:fn, args:args}),
+    redirect:'follow',
+    signal: ctl ? ctl.signal : undefined
+  }).then(r => {
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.text();
+  }).then(t => {
+    let j; try{ j = JSON.parse(t); }catch(e){ throw new Error('Bad response from server'); }
+    return j;
+  }).catch(e => {
+    if(timer) clearTimeout(timer);
+    throw new Error(e && e.name==='AbortError' ? 'Request timed out' : (e.message||'Network error'));
+  });
+}
+function gsRun(fn, ...args){
+  const key = fn+'|'+JSON.stringify(args);
+  if(navigator.onLine){
+    return apiFetch(fn,args).then(r => {
+      if(/session expired|please log in/i.test(String((r&&r.error)||'')))
+        window.dispatchEvent(new Event('stf-session-lost'));
+      if(r && r.success!==false) cacheWrite(key,r);
+      return r;
+    }).catch(err => {
+      const hit = cacheRead(key);
+      if(hit){ hit._stale = true; return hit; }
+      throw err;
+    });
+  }
+  const hit = cacheRead(key);
+  if(hit){ hit._stale = true; return Promise.resolve(hit); }
+  return Promise.reject(new Error('Offline and this screen has no saved copy yet.'));
+}
+const SWR=new Map();
+function swrDrop(p){[...SWR.keys()].forEach(k=>{if(!p||k.startsWith(p))SWR.delete(k);});}
+function useSWR(fn,args,enabled){
+  const on=enabled!==false, list=args||[], key=fn+'|'+JSON.stringify(list), hit=SWR.get(key);
+  const [data,setData]=useState(hit?hit.val:null);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(on&&!hit);
+  const seq=useRef(0);
+  const load=useCallback(quiet=>{
+    if(!on)return;
+    const my=++seq.current;
+    if(!quiet)setLoading(true);
+    setError('');
+    gsRun(fn,...list).then(r=>{
+      if(my!==seq.current)return;
+      setLoading(false);
+      if(r&&r.success!==false){SWR.set(key,{val:r});setData(r);}
+      else setError((r&&r.error)||'Could not load');
+    }).catch(e=>{if(my!==seq.current)return;setLoading(false);setError(e.message||String(e));});
+  },[key,on]);
+  useEffect(()=>{
+    const c=SWR.get(key);
+    if(c){setData(c.val);setLoading(false);load(true);}else{setData(null);load(false);}
+  },[key]);
+  return {data,error,loading,refresh:()=>load(false)};
+}
+const Session={
+  key:'STF_SESSION',
+  read(){try{return JSON.parse(localStorage.getItem(this.key)||'null');}catch(e){return null;}},
+  write(s){try{localStorage.setItem(this.key,JSON.stringify(s));}catch(e){}},
+  clear(){try{localStorage.removeItem(this.key);localStorage.removeItem('STF_AVATAR');}catch(e){}}
+};
+function useLocal(key,initial){
+  const [v,setV]=useState(()=>{try{const r=localStorage.getItem(key);return r===null?initial:JSON.parse(r);}catch(e){return initial;}});
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}},[key,v]);
+  return [v,setV];
+}
+const toast=(icon,title)=>Swal.fire({toast:true,position:'top',icon,title,showConfirmButton:false,timer:2200,timerProgressBar:true});
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const isNumStr=v=>/^-?\d+(\.\d+)?$/.test(String(v).trim());
+const localISO=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o;};
+function hlHtml(t,q){
+  const s=String(t==null?'':t),k=String(q||'').trim();
+  if(!k)return esc(s);
+  const i=s.toLowerCase().indexOf(k.toLowerCase());
+  if(i<0)return esc(s);
+  return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+k.length))+'</mark>'+esc(s.slice(i+k.length));
+}
+const Queue={
+  key:'STF_QUEUE',
+  read(){try{return JSON.parse(localStorage.getItem(this.key)||'[]');}catch(e){return [];}},
+  write(l){try{localStorage.setItem(this.key,JSON.stringify(l));}catch(e){}window.dispatchEvent(new Event('stf-queue'));},
+  add(fn,p,label){const l=this.read();l.push({id:'q'+Date.now()+Math.random().toString(36).slice(2,6),fn,p,label:label||fn,at:Date.now()});this.write(l);},
+  remove(ids){const s=new Set(ids);this.write(this.read().filter(x=>!s.has(x.id)));},
+  clear(){this.write([]);},
+  count(){return this.read().length;}
+};
+async function stfSave(fn,token,payload,label){
+  const n=(payload&&payload.records)?payload.records.length:1;
+  if(!navigator.onLine){Queue.add(fn,payload,label);return {success:true,queued:true,saved:n};}
+  try{return await gsRun(fn,token,payload);}
+  catch(e){Queue.add(fn,payload,label);return {success:true,queued:true,saved:n,error:e.message};}
+}
+async function stfFlush(token){
+  const list=Queue.read();
+  if(!list.length||!navigator.onLine)return {done:0,left:list.length};
+  const r=await gsRun('stf_sync',token,list.map(x=>({id:x.id,fn:x.fn,p:x.p})));
+  if(!r||!r.success)return {done:0,left:list.length,error:(r&&r.error)||'Sync failed'};
+  const ok=(r.results||[]).filter(x=>x.ok).map(x=>x.id);
+  Queue.remove(ok);
+  return {done:ok.length,left:Queue.count(),results:r.results||[]};
+}
+const Dirty={any:false};
+function useDirty(n){useEffect(()=>{Dirty.any=n>0;return()=>{Dirty.any=false;};},[n]);}
+function confirmLeave(){
+  if(!Dirty.any)return Promise.resolve(true);
+  return Swal.fire({icon:'warning',title:'Unsaved changes',text:'Leave without saving?',
+    showCancelButton:true,confirmButtonText:'Leave',cancelButtonText:'Stay',confirmButtonColor:'#e74c3c'})
+    .then(r=>!!r.isConfirmed);
+}
+function SaveBar({count,busy,onSave,onDiscard,msg,readOnly}){
+  if(readOnly)return null;
+  return (<div className="savebar">
+    {msg&&<span className={'save-badge '+msg.kind}>{msg.text}</span>}
+    <button className="btn btn-success" disabled={busy||!count} onClick={onSave}>
+      <i className="fas fa-save"></i> Save{count?' ('+count+')':''}</button>
+    <button className="btn btn-secondary" disabled={busy||!count} onClick={onDiscard}>
+      <i className="fas fa-undo"></i></button>
+  </div>);
+}
+function BsTag({label,ad,bs}){
+  if(label)return <span className="bs-tag">{label.text}{label.missing?' — Date is missing, Plz contact Super Admin':''}</span>;
+  if(bs)return <span className="bs-tag">{bs}{ad?' ('+ad+')':''}</span>;
+  return <span className="grid-note" style={{margin:0}}>{ad||''}</span>;
+}
+function stfInitials(n){
+  const p=String(n||'').trim().split(/\s+/).filter(Boolean);
+  if(!p.length)return '?';
+  return (p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase();
+}
+function StaffAvatar({me}){
+  const [src,setSrc]=useState(()=>{try{return localStorage.getItem('STF_AVATAR')||'';}catch(e){return '';}});
+  useEffect(()=>{
+    if(!me||!me.token)return;
+    let alive=true;
+    gsRun('stf_getMyPhoto',me.token).then(r=>{
+      if(!alive||!r||!r.success)return;
+      setSrc(r.photo||'');
+      try{localStorage.setItem('STF_AVATAR',r.photo||'');}catch(e){}
+    }).catch(()=>{});
+    return ()=>{alive=false;};
+  },[me&&me.token]);
+  if(src)return <img className="avatar" src={src} alt="" />;
+  return <div className="avatar ini">{stfInitials(me&&me.name)}</div>;
+}
+function NameSearch({token,onPick}){
+  const [q,setQ]=useState(''),[list,setList]=useState([]),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
+  const seq=useRef(0);
+  useEffect(()=>{
+    const t=q.trim();
+    if(t.length<2){setList([]);setOpen(false);setBusy(false);return;}
+    const my=++seq.current;setBusy(true);
+    const h=setTimeout(()=>{
+      gsRun('stf_searchStudents',token,{q:t,limit:20}).then(r=>{
+        if(my!==seq.current)return;
+        setBusy(false);
+        if(r&&r.success){setList(r.matches||[]);setOpen(true);}
+      }).catch(()=>{if(my===seq.current)setBusy(false);});
+    },300);
+    return ()=>clearTimeout(h);
+  },[q,token]);
+  return (<div className="sp-wrap">
+    <input value={q} placeholder="Search name or Reg. No..." onChange={e=>setQ(e.target.value)}
+      onFocus={()=>{if(list.length)setOpen(true);}} onBlur={()=>setTimeout(()=>setOpen(false),200)} />
+    {busy&&<i className="fas fa-spinner fa-spin sp-spin"></i>}
+    {open&&<div className="sp-list">
+      {!list.length&&!busy&&<div className="sp-none">No match in your classes</div>}
+      {list.map(s=><div key={s.reg} className="sp-item" onMouseDown={e=>e.preventDefault()}
+        onClick={()=>{setOpen(false);setQ('');onPick(s);}}>
+        <b dangerouslySetInnerHTML={{__html:hlHtml((s.roll?s.roll+'. ':'')+s.name,q)}}></b>
+        <span>{s.reg} · {s.cls}{s.sec?'-'+s.sec:''}</span></div>)}
+    </div>}
+  </div>);
+}
+function FoldCard({title,icon,badge,open,right,children}){
+  const [on,setOn]=useState(open!==false);
+  return (<div className="card">
+    <div className="card-title fold-h" onClick={()=>setOn(o=>!o)}>
+      <i className={'fas '+(icon||'fa-folder')}></i> {title}
+      {badge!=null&&<span className="save-badge">{badge}</span>}
+      <span style={{flex:1}}></span>
+      {right&&<span onClick={e=>e.stopPropagation()}>{right}</span>}
+      <i className={'fas '+(on?'fa-chevron-up':'fa-chevron-down')} style={{fontSize:12,opacity:.6}}></i>
+    </div>
+    {on&&children}
+  </div>);
+}
+function stfCheckMark(isGrade,fm,raw){
+  const v=String(raw==null?'':raw).trim();
+  if(v==='')return {ok:true,val:''};
+  if(/^ab$/i.test(v))return {ok:true,val:'Ab'};
+  if(isGrade){const m=/^([A-Ea-e])(\+?)$/.exec(v);
+    return m?{ok:true,val:m[1].toUpperCase()+m[2]}:{ok:false,msg:'Grade like A, B+ or Ab'};}
+  if(!isNumStr(v))return {ok:false,msg:'Number or Ab'};
+  const n=Number(v);
+  if(n<0)return {ok:false,msg:'Cannot be negative'};
+  if(isNumStr(fm)&&n>Number(fm))return {ok:false,msg:'Above FM '+fm};
+  return {ok:true,val:v};
+}
+function useMySections(me){
+  const mc=useSWR('stf_myClasses',[me.token]);
+  const own=(mc.data&&mc.data.own)||[], teach=(mc.data&&mc.data.teach)||[], exams=(mc.data&&mc.data.exams)||[];
+  const all=useMemo(()=>{
+    const m={};
+    own.forEach(o=>{m[o.cls+'|'+o.sec]={cls:o.cls,sec:o.sec,own:true};});
+    teach.forEach(o=>{const k=o.cls+'|'+o.sec;if(!m[k])m[k]={cls:o.cls,sec:o.sec,own:false};});
+    return Object.keys(m).map(k=>m[k]);
+  },[mc.data]);
+  return {mc,own,teach,exams,all};
+}
+function SectionSelect({list,value,onChange,placeholder}){
+  return (<select value={value} onChange={e=>onChange(e.target.value)} style={{flex:1,minWidth:150}}>
+    <option value="">{placeholder||'Class-Section'}</option>
+    {list.map(o=><option key={o.cls+'|'+o.sec} value={o.cls+'|'+o.sec}>
+      {o.cls}{o.sec?'-'+o.sec:''}{o.own?'':' (subject only)'}</option>)}
+  </select>);
+}
+function LoginScreen({onLogin}){
+  const [u,setU]=useState(''),[p,setP]=useState(''),[show,setShow]=useState(false);
+  const [busy,setBusy]=useState(false),[err,setErr]=useState('');
+  const [info,setInfo]=useState({schoolName:'',address:'',logo:'',today:null});
+  const [bubbles]=useState(()=>Array.from({length:12},(_,i)=>({id:i,left:Math.random()*100,
+    size:14+Math.random()*54,delay:Math.random()*10,dur:8+Math.random()*8})));
+  useEffect(()=>{gsRun('stf_getLoginInfo').then(r=>{if(r&&r.success)setInfo(r);}).catch(e=>setErr(e.message));},[]);
+  const go=()=>{
+    if(busy)return;
+    if(!u.trim()||!p.trim()){setErr('Enter username and password');return;}
+    setBusy(true);setErr('');
+    gsRun('stf_login',u.trim(),p.trim()).then(r=>{
+      setBusy(false);
+      if(r&&r.success)onLogin(r); else setErr((r&&r.error)||'Invalid username or password');
+    }).catch(e=>{setBusy(false);setErr(e.message);});
+  };
+  return (<div className="login-wrap">
+    {bubbles.map(b=><div key={b.id} className="bubble" style={{left:b.left+'%',width:b.size,height:b.size,
+      animationDelay:b.delay+'s',animationDuration:b.dur+'s'}} />)}
+    <div className="login-box">
+      {info.logo?<img className="login-logo" src={info.logo} alt="" />:<div className="login-logo" />}
+      <div className="e2">{info.schoolName||'School'}</div>
+      <div className="e3">{info.address||''}</div>
+      {info.today&&<div className="bsdate">{info.today.text}</div>}
+      <h2>Staff Login</h2>
+      {err&&<div className="login-err"><i className="fas fa-exclamation-circle"></i> {err}</div>}
+      <input type="text" placeholder="Username" value={u} autoCapitalize="none"
+        onChange={e=>setU(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} />
+      <input type={show?'text':'password'} placeholder="Password" value={p}
+        onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} />
+      <label className="show-pass"><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)} /> Show Password</label>
+      <button className="login-btn" disabled={busy} onClick={go}>
+        <i className="fas fa-sign-in-alt"></i> {busy?'Checking...':'Login'}</button>
+    </div>
+  </div>);
+}
+const MORE=[
+  {group:'My class',items:[
+    {id:'attendance',label:'Attendance',icon:'fa-calendar-check'},
+    {id:'students',label:'Students',icon:'fa-users'},
+    {id:'detail',label:'Detailed Info',icon:'fa-magnifying-glass'}]},
+  {group:'Exams',items:[
+    {id:'marks',label:'Marks Entry',icon:'fa-pen'},
+    {id:'tabulation',label:'Tabulation',icon:'fa-table'},
+    {id:'dispatch',label:'Result Dispatch',icon:'fa-paper-plane'}]},
+  {group:'Teaching',items:[
+    {id:'syllabus',label:'Syllabus',icon:'fa-book'},
+    {id:'lessons',label:'Lesson Plans',icon:'fa-clipboard-list'},
+    {id:'homework',label:'Homework',icon:'fa-house'},
+    {id:'tests',label:'Class Tests',icon:'fa-flask'}]},
+  {group:'School',items:[
+    {id:'periods',label:'My Periods',icon:'fa-clock'},
+    {id:'notices',label:'Notices',icon:'fa-bullhorn'},
+    {id:'events',label:'Events',icon:'fa-cake-candles'}]},
+  {group:'Me',items:[{id:'sync',label:'Sync',icon:'fa-rotate'}]}
+];
+const MORE_ITEMS=MORE.reduce((a,g)=>a.concat(g.items),[]);
+const EDITABLE=['attendance','marks','dispatch','lessons','homework','tests'];
+
+function DashboardView({me,go}){
+  const {data:d,error,loading,refresh}=useSWR('stf_getDashboard',[me.token]);
+  const [showMsg,setShowMsg]=useState(false);
+  if(loading&&!d)return <div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>;
+  if(error)return <div className="bad-box">{error}</div>;
+  if(!d)return null;
+  const totalAbsent=(d.myClasses||[]).reduce((n,c)=>n+(c.absentStudents||[]).length,0);
+  return (<div>
+    <div className="card">
+      <div className="card-title"><i className="fas fa-hand-sparkles"></i> Namaste, {d.name}</div>
+      <BsTag label={d.today} />
+      <div className="grid-note" style={{marginBottom:0}}>
+        {d.isClassTeacher?'Your class attendance for today.':'You are a subject teacher.'}</div>
+    </div>
+    {d.notice&&<div className="card" style={{borderLeft:'4px solid var(--primary)'}}>
+      <div className="card-title">
+        <i className={'fas '+(d.notice.pin==='Yes'?'fa-thumbtack':'fa-bullhorn')}></i>
+        {d.notice.title}
+        {d.notice.priority&&<span className="save-badge">{d.notice.priority}</span>}
+        <span style={{flex:1}}></span>
+        <button className="mini" onClick={()=>setShowMsg(m=>!m)}>{showMsg?'Hide':'Read'}</button>
+      </div>
+      <BsTag ad={d.notice.date} bs={d.notice.bs} />
+      {showMsg&&<div style={{fontSize:13.5,lineHeight:1.55,whiteSpace:'pre-wrap',marginTop:8}}>{d.notice.message}</div>}
+    </div>}
+    {(d.myClasses||[]).map((c,i)=><div className="card" key={i}>
+      <div className="card-title"><i className="fas fa-calendar-check"></i> {c.cls}{c.sec?' - '+c.sec:''}
+        <span className="pill">{c.total} students</span><span style={{flex:1}}></span>
+        <button className="mini" onClick={()=>go('attendance')}>Mark</button></div>
+      {!c.dateFound&&<div className="warn-box">No attendance column for today yet.</div>}
+      <div className="dash-cards">
+        <div className="dash-card"><div className="val" style={{color:'var(--present)'}}>{c.present}</div><div className="lbl">Present</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--absent)'}}>{c.absent}</div><div className="lbl">Absent</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--holiday)'}}>{c.holiday}</div><div className="lbl">Holiday</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--text-secondary)'}}>{c.unmarked}</div><div className="lbl">Unmarked</div></div>
+      </div>
+      <div className="grid-note" style={{marginBottom:0}}>Present <b>{c.percent}%</b> of {c.total}</div>
+    </div>)}
+    {totalAbsent>0&&<div className="card">
+      <div className="card-title"><i className="fas fa-user-slash"></i> Absent today
+        <span className="save-badge">{totalAbsent}</span></div>
+      <div className="absent-grid">
+        {(d.myClasses||[]).filter(c=>(c.absentStudents||[]).length).map((c,i)=><div className="abs-card" key={i}>
+          <h4>{c.cls}{c.sec?' - '+c.sec:''} <span className="save-badge">{c.absentStudents.length}</span></h4>
+          {c.absentStudents.map((s,j)=><div className="absent-item" key={j}>
+            <span className="no">{s.roll||j+1}</span>
+            <span className="nm">{s.name}<div className="rg">{s.reg}</div></span>
+            <span className="ph">{s.phone||'no contact'}</span></div>)}
+        </div>)}
+      </div>
+    </div>}
+    <button className="btn btn-secondary" style={{width:'100%'}} onClick={refresh}>
+      <i className="fas fa-sync"></i> Refresh</button>
+  </div>);
+}
+function AttendanceView({me}){
+  const {all,mc}=useMySections(me);
+  const [pick,setPick]=useState(''),[date,setDate]=useState(localISO());
+  const dates=useSWR('stf_getAttendanceDates',[me.token]);
+  useEffect(()=>{if(!pick&&all.length){const f=all.filter(o=>o.own)[0]||all[0];setPick(f.cls+'|'+f.sec);}},[all.length]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const ready=!!cls&&!!date;
+  const arg=useMemo(()=>ready?{cls,sec,date}:null,[cls,sec,date]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getAttendance',[me.token,arg],ready);
+  const [pend,setPend]=useState({}),[busy,setBusy]=useState(false),[msg,setMsg]=useState(null),[find,setFind]=useState('');
+  useEffect(()=>{setPend({});setMsg(null);},[pick,date]);
+  const students=(d&&d.students)||[], canEdit=!!(d&&d.canEdit);
+  const val=s=>pend[s.rowNum]!==undefined?pend[s.rowNum]:String(s.status||'');
+  const changed=students.filter(s=>pend[s.rowNum]!==undefined&&pend[s.rowNum]!==String(s.status||''));
+  const count=changed.length; useDirty(count);
+  const stage=(s,v)=>{if(!canEdit)return;setPend(p=>{const n={...p};
+    if(v===String(s.status||''))delete n[s.rowNum];else n[s.rowNum]=v;return n;});setMsg(null);};
+  const allSet=v=>{if(!canEdit)return;setPend(p=>{const n={...p};
+    students.forEach(s=>{if(v===String(s.status||''))delete n[s.rowNum];else n[s.rowNum]=v;});return n;});setMsg(null);};
+  const cnt=k=>students.filter(s=>val(s)===k).length;
+  const term=find.trim().toLowerCase();
+  const shown=students.filter(s=>!term||(s.name+' '+s.roll+' '+s.regNo).toLowerCase().includes(term));
+  const save=async()=>{
+    if(!count||busy)return;
+    setBusy(true);setMsg({kind:'dirty',text:'Saving...'});
+    const r=await stfSave('stf_saveAttendance',me.token,{cls,sec,date,
+      records:changed.map(s=>({rowNum:s.rowNum,regNo:s.regNo,status:pend[s.rowNum]}))},
+      'Attendance '+cls+(sec?'-'+sec:'')+' '+date);
+    setBusy(false);
+    if(!r||!r.success){setMsg({kind:'error',text:(r&&r.error)||'Save failed'});return;}
+    setPend({});
+    if(r.queued){setMsg({kind:'dirty',text:'Saved on this phone'});toast('info','Saved offline.');}
+    else{const bad=(r.errors||[]).length;
+      setMsg({kind:bad?'error':'saved',text:(r.saved||0)+' saved'+(bad?' · '+bad+' refused':'')});}
+    swrDrop('stf_getAttendance|');swrDrop('stf_getDashboard|');swrDrop('stf_getAttendanceDates|');
+    refresh();dates.refresh();
+  };
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <SectionSelect list={all} value={pick} onChange={setPick} />
+        <input type="date" value={date} onChange={e=>setDate(e.target.value)} style={{flex:1,minWidth:150}} />
+      </div>
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <select value="" style={{flex:1}} onChange={e=>{if(e.target.value)setDate(e.target.value);}}>
+          <option value="">Existing dates ({((dates.data&&dates.data.dates)||[]).length})</option>
+          {((dates.data&&dates.data.dates)||[]).slice().reverse().map(x=><option key={x} value={x}>{x}</option>)}
+        </select>
+        <button className="btn btn-secondary" disabled={!ready} onClick={refresh}><i className="fas fa-sync"></i></button>
+      </div>
+      {d&&<BsTag label={d.dateLabel} />}
+      {d&&!canEdit&&<div className="warn-box" style={{marginTop:8}}>{d.readOnlyReason}</div>}
+      {d&&canEdit&&!d.dateFound&&<div className="warn-box" style={{marginTop:8}}>No column for this date yet. Save will create it.</div>}
+    </div>
+    {mc.error&&<div className="bad-box">{mc.error}</div>}
+    {!all.length&&!mc.loading&&<div className="card empty">No class-section is assigned to you yet.</div>}
+    {loading&&!d&&ready&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {d&&<div>
+      <div className="dash-cards">
+        <div className="dash-card"><div className="val" style={{color:'var(--present)'}}>{cnt('P')}</div><div className="lbl">Present</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--absent)'}}>{cnt('A')}</div><div className="lbl">Absent</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--holiday)'}}>{cnt('H')}</div><div className="lbl">Holiday</div></div>
+        <div className="dash-card"><div className="val" style={{color:'var(--text-secondary)'}}>{cnt('')}</div><div className="lbl">Unmarked</div></div>
+      </div>
+      {canEdit&&<div className="filter-bar">
+        <button className="btn btn-success" disabled={!students.length} onClick={()=>allSet('P')}>All P</button>
+        <button className="btn btn-danger" disabled={!students.length} onClick={()=>allSet('A')}>All A</button>
+        <button className="btn btn-purple" disabled={!students.length} onClick={()=>allSet('H')}>All H</button>
+        <button className="btn btn-secondary" disabled={!students.length} onClick={()=>allSet('')}>Clear</button>
+      </div>}
+      <div className="card">
+        <div className="card-title"><i className="fas fa-list-check"></i> {students.length} student(s) — roll order</div>
+        <input placeholder="Search student..." value={find} style={{width:'100%',marginBottom:8}} onChange={e=>setFind(e.target.value)} />
+        {!shown.length&&<div className="empty">No matching student.</div>}
+        {shown.map(s=>{
+          const v=val(s), dirty=pend[s.rowNum]!==undefined&&v!==String(s.status||'');
+          return (<div className="attrow" key={s.rowNum}>
+            <div className="attrow-top">
+              <span className="roll">{s.roll||'-'}</span>
+              <span className="nm">{s.name}<span className="rg">{s.regNo}</span></span>
+              {dirty&&<span className="pill">new</span>}
+            </div>
+            <div className="attrow-btns">
+              <button className={'stbtn p'+(v==='P'?' on':'')} disabled={!canEdit} onClick={()=>stage(s,'P')}>P</button>
+              <button className={'stbtn a'+(v==='A'?' on':'')} disabled={!canEdit} onClick={()=>stage(s,'A')}>A</button>
+              <button className={'stbtn h'+(v==='H'?' on':'')} disabled={!canEdit} onClick={()=>stage(s,'H')}>H</button>
+              <button className="stbtn cl" disabled={!canEdit} onClick={()=>stage(s,'')}>×</button>
+            </div>
+          </div>);
+        })}
+        <div className="grid-note">Nothing is written until you press <b>Save</b>.</div>
+      </div>
+      <SaveBar count={count} busy={busy} onSave={save} onDiscard={()=>{setPend({});setMsg(null);}} msg={msg} readOnly={!canEdit} />
+    </div>}
+  </div>);
+}
+function MarksView({me}){
+  const {teach,exams,mc}=useMySections(me);
+  const openExams=exams.filter(e=>e.entry);
+  const [exam,setExam]=useState(''),[pick,setPick]=useState(''),[key,setKey]=useState('');
+  useEffect(()=>{if(!exam&&openExams.length)setExam(openExams[0].id);},[openExams.length]);
+  useEffect(()=>{if(!pick&&teach.length)setPick(teach[0].cls+'|'+teach[0].sec);},[teach.length]);
+  useEffect(()=>{setKey('');},[exam,pick]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const sArg=useMemo(()=>(exam&&cls)?{exam,cls,sec}:null,[exam,cls,sec]);
+  const sub=useSWR('stf_getMarksSubjects',[me.token,sArg],!!(exam&&cls));
+  const subjects=(sub.data&&sub.data.subjects)||[];
+  useEffect(()=>{if(!key&&subjects.length)setKey(subjects[0].key);},[subjects.length]);
+  const mArg=useMemo(()=>(exam&&cls&&key)?{exam,cls,sec,key}:null,[exam,cls,sec,key]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getMarksEntry',[me.token,mArg],!!(exam&&cls&&key));
+  const [pend,setPend]=useState({}),[busy,setBusy]=useState(false),[msg,setMsg]=useState(null),[find,setFind]=useState('');
+  const listRef=useRef(null);
+  useEffect(()=>{setPend({});setMsg(null);},[exam,pick,key]);
+  const students=(d&&d.students)||[], isGrade=!!(d&&d.grade);
+  const val=s=>pend[s.rowNum]!==undefined?pend[s.rowNum]:String(s.val||'');
+  const chk=s=>stfCheckMark(isGrade,d?d.fm:'',val(s));
+  const badCount=students.filter(s=>!chk(s).ok).length;
+  const changed=students.filter(s=>pend[s.rowNum]!==undefined&&pend[s.rowNum]!==String(s.val||''));
+  const count=changed.length; useDirty(count);
+  const stage=(s,v)=>{setPend(p=>{const n={...p};
+    if(String(v)===String(s.val||''))delete n[s.rowNum];else n[s.rowNum]=String(v);return n;});setMsg(null);};
+  const term=find.trim().toLowerCase();
+  const list=students.filter(s=>!term||(s.name+' '+s.roll+' '+s.reg).toLowerCase().includes(term));
+  const onKey=(e,idx)=>{
+    if(e.key!=='Enter')return;
+    e.preventDefault();
+    const box=listRef.current; if(!box)return;
+    const inputs=box.querySelectorAll('input.mkin'), next=inputs[idx+1];
+    if(next){next.focus();next.select();}else{e.currentTarget.blur();toast('info','Last student reached');}
+  };
+  const save=async()=>{
+    if(!count||busy)return;
+    if(badCount){toast('warning',badCount+' mark(s) invalid');return;}
+    setBusy(true);setMsg({kind:'dirty',text:'Saving...'});
+    const r=await stfSave('stf_saveMarks',me.token,{exam,cls,sec,key,
+      records:changed.map(s=>({rowNum:s.rowNum,reg:s.reg,value:stfCheckMark(isGrade,d.fm,pend[s.rowNum]).val}))},
+      'Marks '+exam+' '+cls+(sec?'-'+sec:'')+' '+key);
+    setBusy(false);
+    if(!r||!r.success){setMsg({kind:'error',text:(r&&r.error)||'Save failed'});return;}
+    setPend({});
+    if(r.queued){setMsg({kind:'dirty',text:'Saved on this phone'});toast('info','Saved offline.');}
+    else{const bad=(r.errors||[]).length;
+      setMsg({kind:bad?'error':'saved',text:(r.saved||0)+' saved'+(bad?' · '+bad+' refused':'')});}
+    swrDrop('stf_getMarksEntry|');swrDrop('stf_getTabulation|');swrDrop('stf_getStudentDetail|');
+    refresh();
+  };
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <select value={exam} onChange={e=>setExam(e.target.value)} style={{flex:1,minWidth:150}}>
+          <option value="">Exam</option>
+          {openExams.map(e=><option key={e.id} value={e.id}>{e.id}{e.name?' - '+e.name:''}</option>)}
+        </select>
+        <SectionSelect list={teach} value={pick} onChange={setPick} />
+      </div>
+      <select value={key} onChange={e=>setKey(e.target.value)} disabled={!subjects.length} style={{width:'100%'}}>
+        <option value="">{subjects.length?'Subject (TH / PR separate)':'No subject of yours here'}</option>
+        {subjects.map(s=><option key={s.key} value={s.key}>{s.label}</option>)}
+      </select>
+      {!openExams.length&&<div className="warn-box" style={{marginTop:8}}>No exam is open for mark entry.</div>}
+      {!teach.length&&!mc.loading&&<div className="warn-box" style={{marginTop:8}}>Your name is not listed in Subject Teachers.</div>}
+    </div>
+    {sub.error&&<div className="bad-box">{sub.error}</div>}
+    {loading&&!d&&exam&&cls&&key&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {d&&<div className="card">
+      <div className="card-title"><i className="fas fa-pen"></i> {d.label}
+        <span className="pill">{d.cls}{d.sec?'-'+d.sec:''}</span></div>
+      <div className="fmstrip"><span>FM {d.fm||'-'}</span><span>PM {d.pm||'-'}</span>
+        {d.showCr&&<span>Cr.Hr {d.cr}</span>}{isGrade&&<span className="pill">grade subject</span>}</div>
+      <input placeholder="Search student..." value={find} style={{width:'100%',margin:'10px 0 4px'}} onChange={e=>setFind(e.target.value)} />
+      <div className="grid-note">Press <b>Enter</b> for the next student. Nothing is written until <b>Save</b>.</div>
+      <div ref={listRef}>
+        {!list.length&&<div className="empty">No matching student.</div>}
+        {list.map((s,idx)=>{
+          const c=chk(s), dirty=pend[s.rowNum]!==undefined&&pend[s.rowNum]!==String(s.val||'');
+          return (<div className="mkrow" key={s.rowNum}>
+            <span className="roll">{s.roll||'-'}</span>
+            <span className="nm">{s.name}<div className="rg">{s.reg}{!c.ok?' — '+c.msg:''}</div></span>
+            <input className={'mkin'+(c.ok?'':' bad')+(dirty?' dirty':'')} value={val(s)}
+              inputMode={isGrade?'text':'decimal'} enterKeyHint="next"
+              onChange={e=>stage(s,e.target.value)} onKeyDown={e=>onKey(e,idx)} />
+            <button className="btn btn-secondary abbtn" onClick={()=>stage(s,'Ab')}>Ab</button>
+          </div>);
+        })}
+      </div>
+      {badCount>0&&<div className="bad-box" style={{marginTop:10}}>{badCount} invalid — Save is blocked.</div>}
+      <SaveBar count={count} busy={busy} onSave={save} onDiscard={()=>{setPend({});setMsg(null);}} msg={msg} />
+    </div>}
+  </div>);
+}
+function TabulationView({me}){
+  const {all,exams}=useMySections(me);
+  const openExams=exams.filter(e=>e.tab);
+  const [exam,setExam]=useState(''),[pick,setPick]=useState(''),[mode,setMode]=useState(''),[find,setFind]=useState('');
+  useEffect(()=>{if(!exam&&openExams.length)setExam(openExams[0].id);},[openExams.length]);
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  useEffect(()=>{setMode('');},[exam,pick]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const arg=useMemo(()=>(exam&&cls)?{exam,cls,sec,mode}:null,[exam,cls,sec,mode]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getTabulation',[me.token,arg],!!(exam&&cls));
+  const term=find.trim().toLowerCase();
+  const students=((d&&d.students)||[]).filter(s=>!term||(s.name+' '+s.roll+' '+s.reg).toLowerCase().includes(term));
+  const subs=(d&&d.subjects)||[], extra=(d&&d.extra)||[], m=(d&&d.mode)||'ng';
+  const perm=(d&&d.perm)||{}, both=!!(d&&d.both);
+  const bold=extra.map((h,i)=>['GPA','Final Result','GPA Grade'].indexOf(h)>=0?i:-1).filter(i=>i>=0);
+  const mt=v=>v.fail?'*'+v.mark:v.mark;
+  const RW=52,NW=170;
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <select value={exam} onChange={e=>setExam(e.target.value)} style={{flex:1,minWidth:150}}>
+          <option value="">Exam</option>
+          {openExams.map(e=><option key={e.id} value={e.id}>{e.id}{e.name?' - '+e.name:''}</option>)}
+        </select>
+        <SectionSelect list={all} value={pick} onChange={setPick} />
+      </div>
+      <div className="filter-bar" style={{marginBottom:0}}>
+        {both&&<span className="seg">
+          <button className={m==='ng'?'on':''} onClick={()=>setMode('ng')}>Non-Grading</button>
+          <button className={m==='g'?'on':''} onClick={()=>setMode('g')}>Grading</button></span>}
+        <input placeholder="Search student..." value={find} style={{flex:1,minWidth:140}} onChange={e=>setFind(e.target.value)} />
+        <button className="btn btn-secondary" disabled={!d} onClick={refresh}><i className="fas fa-sync"></i></button>
+      </div>
+      {!openExams.length&&<div className="warn-box" style={{marginTop:8}}>No exam is published for tabulation yet.</div>}
+    </div>
+    {d&&!both&&<div className="ok-box">Only <b>{perm.grading?'Grading':'Non-Grading'}</b> is ticked for this class.</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&exam&&cls&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&<div className="card">
+      <div className="card-title"><i className="fas fa-table"></i> {d.examName} · {d.cls}{d.sec?' '+d.sec:''}
+        <span className="save-badge"><i className="fas fa-lock"></i> Read only</span></div>
+      <div className="grid-note">{m==='ng'?'A failed subject shows * before the mark.':'Grade with GP underneath.'} Scroll sideways.</div>
+      <div className="grid-wrap"><table className="grid">
+        <thead><tr>
+          <th className="ctr pin" style={{left:0,width:RW,minWidth:RW}}>Roll</th>
+          <th className="pin" style={{left:RW,width:NW,minWidth:NW}}>Student</th>
+          {subs.map((s,i)=><th key={'s'+i} className="ctr">{s.label}
+            <div className="fm-sub">FM {s.fm}{m==='ng'&&s.pm?' | PM '+s.pm:''}{m==='g'&&s.cr?' | Cr '+s.cr:''}</div></th>)}
+          {extra.map((h,i)=><th key={'e'+i} className="ctr">{h}</th>)}
+        </tr></thead>
+        <tbody>
+          {!students.length&&<tr><td className="locked" colSpan={2+subs.length+extra.length} style={{textAlign:'center'}}>No students</td></tr>}
+          {students.map(st=><tr key={st.rowNum}>
+            <td className="locked ctr pin" style={{left:0,width:RW,minWidth:RW}}>{st.roll||'-'}</td>
+            <td className="locked pin" style={{left:RW,width:NW,minWidth:NW}}>{st.name}</td>
+            {st.subj.map((v,i)=>m==='g'
+              ?<td key={'s'+i} className="locked ctr">{v.grade}<div className="fm-sub">{v.gp}</div></td>
+              :<td key={'s'+i} className={'locked ctr'+(v.fail?' fail-mark':'')}>{mt(v)}</td>)}
+            {st.extra.map((v,i)=>{
+              const bad=(extra[i]==='Result'&&String(v).toLowerCase()==='fail')||(extra[i]==='Final Result'&&String(v).toUpperCase()==='NG');
+              return <td key={'e'+i} className={'locked ctr'+(bold.indexOf(i)>=0?' strong':'')+(bad?' fail-mark':'')}>{v}</td>;})}
+          </tr>)}
+          {subs.some(s=>s.highest)&&<tr className="hi-row">
+            <td className="ctr pin" style={{left:0,width:RW,minWidth:RW}}>HIGH</td>
+            <td className="pin" style={{left:RW,width:NW,minWidth:NW}}>Highest Mark</td>
+            {subs.map((s,i)=><td key={'h'+i} className="ctr">{s.highest}</td>)}
+            {extra.map((h,i)=><td key={'he'+i}></td>)}
+          </tr>}
+        </tbody>
+      </table></div>
+    </div>}
+  </div>);
+}
+function StudentsView({me,go}){
+  const {all}=useMySections(me);
+  const [pick,setPick]=useState(''),[find,setFind]=useState(''),[photos,setPhotos]=useState({});
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const {data:d,error,loading,refresh}=useSWR('stf_getStudents',[me.token,cls,sec],!!cls);
+  const students=(d&&d.students)||[];
+  useEffect(()=>{
+    if(!students.length)return;
+    let alive=true;
+    const need=students.map(s=>s.reg).filter(r=>photos[r]===undefined);
+    (async()=>{for(const g of chunk(need,12)){
+      const r=await gsRun('stf_getPhotos',me.token,{regs:g}).catch(()=>null);
+      if(!alive)return;
+      if(r&&r.photos)setPhotos(p=>({...p,...r.photos}));}})();
+    return ()=>{alive=false;};
+  },[d]);
+  const term=find.trim().toLowerCase();
+  const shown=students.filter(s=>!term||(s.name+' '+s.roll+' '+s.reg).toLowerCase().includes(term));
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <SectionSelect list={all} value={pick} onChange={setPick} />
+        <button className="btn btn-secondary" disabled={!cls} onClick={refresh}><i className="fas fa-sync"></i></button>
+      </div>
+      <input placeholder="Search student..." value={find} style={{width:'100%'}} onChange={e=>setFind(e.target.value)} />
+    </div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&cls&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&<div className="card">
+      <div className="card-title"><i className="fas fa-users"></i> {shown.length} student(s)
+        {d.canAttendance&&<span className="pill">class teacher</span>}</div>
+      {!shown.length&&<div className="empty">No matching student.</div>}
+      {shown.map(s=><div className="item-row" key={s.reg}>
+        {photos[s.reg]
+          ?<img className="avatar" src={photos[s.reg]} alt="" style={{width:38,height:38}} />
+          :<div className="avatar ini" style={{width:38,height:38,fontSize:13}}>{stfInitials(s.name)}</div>}
+        <div className="itx">
+          <div className="it1">{s.roll?s.roll+'. ':''}{s.name}</div>
+          <div className="it2">{s.reg}{s.gender?' · '+s.gender:''}</div>
+          <div className="it2">{s.father||'—'}{s.fphone?' · '+s.fphone:''}</div>
+        </div>
+        <div className="irt"><button className="mini" onClick={()=>go('detail',s.reg)}>Detailed Info</button></div>
+      </div>)}
+    </div>}
+  </div>);
+}
+function DetailExamCard({e,first}){
+  const heads=['Subject',...(e.showNG?['FM','PM','OM']:[]),...(e.showG?['Grade','GP']:[])];
+  const bits=[];
+  if(e.showNG){
+    if(e.ng.totalOM)bits.push(['Total',e.ng.totalOM+(e.ng.totalFM?'/'+e.ng.totalFM:'')]);
+    if(e.ng.percent)bits.push(['Percent',e.ng.percent+'%']);
+    if(e.ng.result)bits.push(['Result',e.ng.result]);
+    if(e.ng.division)bits.push(['Division',e.ng.division]);
+  }
+  if(e.showG){
+    if(e.g.gpa)bits.push(['GPA',e.g.gpa]);
+    if(e.g.finalResult)bits.push(['Final',e.g.finalResult]);
+    if(e.g.gpaGrade)bits.push(['GPA Grade',e.g.gpaGrade]);
+  }
+  const rank=e.showNG?e.ng.rankClass:e.g.rankClass;
+  if(rank)bits.push(['Rank',rank]);
+  return (<FoldCard title={e.id+(e.name?' · '+e.name:'')} icon="fa-file-lines" open={first}>
+    <div className="exam-sum">
+      {bits.map(([k,v],i)=>{
+        const bad=(k==='Result'&&String(v).toLowerCase()==='fail')||(k==='Final'&&String(v).toUpperCase()==='NG');
+        return <span key={i}>{k}: <b className={bad?'fail-mark':''}>{v}</b></span>;})}
+      {!bits.length&&<span>No summary values yet</span>}
+    </div>
+    <div className="grid-wrap" style={{maxHeight:300}}><table className="grid">
+      <thead><tr>{heads.map((h,i)=><th key={i} className={i?'ctr':''}>{h}</th>)}</tr></thead>
+      <tbody>
+        {e.subj.map((s,i)=><tr key={i}>
+          <td className="locked">{s.label}</td>
+          {e.showNG&&<td className="locked ctr">{s.fm}</td>}
+          {e.showNG&&<td className="locked ctr">{s.pm}</td>}
+          {e.showNG&&<td className={'locked ctr'+(s.fail?' fail-mark':'')}>{(s.fail?'*':'')+s.mark}</td>}
+          {e.showG&&<td className="locked ctr">{s.grade}</td>}
+          {e.showG&&<td className="locked ctr">{s.gp}</td>}
+        </tr>)}
+        {e.subj.some(s=>s.highest)&&<tr className="hi-row">
+          <td>HIGHEST</td>
+          {e.showNG&&<td></td>}{e.showNG&&<td></td>}
+          {e.showNG&&<td className="ctr">{e.subj.map(s=>s.highest).filter(Boolean).join(' / ')}</td>}
+          {e.showG&&<td className="ctr">{!e.showNG?e.subj.map(s=>s.highest).filter(Boolean).join(' / '):''}</td>}
+          {e.showG&&<td></td>}
+        </tr>}
+      </tbody>
+    </table></div>
+  </FoldCard>);
+}
+function DetailView({me,initialReg}){
+  const [reg,setReg]=useState(initialReg||'');
+  const {data:d,error,loading,refresh}=useSWR('stf_getStudentDetail',[me.token,reg],!!reg);
+  const missTotal=d?((d.missing||[]).length+(d.noTeacher||[]).length+(d.noRecordExams||[]).length):0;
+  return (<div>
+    <div className="card">
+      <NameSearch token={me.token} onPick={s=>setReg(s.reg)} />
+      {reg&&<div className="filter-bar" style={{marginTop:8,marginBottom:0}}>
+        <span className="pill">{reg}</span>
+        <button className="btn btn-secondary" disabled={!d} onClick={refresh}><i className="fas fa-sync"></i> Refresh</button>
+      </div>}
+    </div>
+    {!reg&&<div className="card empty">Search a student by name or Reg. No.</div>}
+    {loading&&!d&&reg&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {d&&<div>
+      <div className="card">
+        <div style={{display:'flex',gap:14,alignItems:'center'}}>
+          {d.photo
+            ?<img src={d.photo} alt="" style={{width:76,height:94,borderRadius:10,objectFit:'cover',border:'1px solid var(--border)',flexShrink:0}} />
+            :<div className="avatar ini" style={{width:76,height:94,borderRadius:10,fontSize:22,flexShrink:0}}>{stfInitials(d.name)}</div>}
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:18,fontWeight:700,lineHeight:1.25}}>{d.name||reg}</div>
+            <div className="grid-note" style={{margin:'3px 0'}}>{reg} · {d.cls}{d.sec?' '+d.sec:''} · Roll {d.roll||'-'}</div>
+            <div style={{fontSize:12.5}}>Class teacher: <b>{d.classTeacher||'not assigned'}</b></div>
+          </div>
+        </div>
+        <div className="grid-note" style={{marginBottom:0}}>
+          Father: {d.student["Father's Name"]||'—'} · <b>{d.student["Father's Contact"]||'not filled'}</b>
+          {(d.dobBs||d.dobLabel)&&<span><br />DOB: <BsTag label={d.dobLabel} bs={d.dobBs} /></span>}
+        </div>
+      </div>
+      <FoldCard title="Exam records" icon="fa-file-lines" badge={(d.exams||[]).length} open={true}>
+        {!(d.exams||[]).length&&<div className="grid-note" style={{margin:0}}>No exam is visible yet.</div>}
+        {(d.exams||[]).map((e,i)=><DetailExamCard key={e.id} e={e} first={i===0} />)}
+        <div className="grid-note">
+          {(d.hiddenExams||[]).length>0&&<span>Not published: {d.hiddenExams.join(', ')}. </span>}
+          {(d.noRecordExams||[]).length>0&&<span>No record in: {d.noRecordExams.join(', ')}.</span>}
+        </div>
+      </FoldCard>
+      {(d.fieldGroups||[]).map((g,gi)=><FoldCard key={g.group} title={g.group} icon="fa-folder-open" open={gi<2} badge={g.fields.length}>
+        <div className="kv-grid">
+          {g.fields.map(fl=><div className="kv" key={fl.label}>
+            <div className="k">{fl.label}</div><div className="v">{fl.value||'—'}</div></div>)}
+        </div>
+      </FoldCard>)}
+      <FoldCard title="Missing data" icon="fa-triangle-exclamation" open={false} badge={missTotal}>
+        {missTotal===0?<div className="ok-box" style={{margin:0}}>Nothing missing.</div>:<div>
+          {(d.missing||[]).map((m,i)=><div className="item-row" key={'m'+i}>
+            <div className="itx"><div className="it2">Students Info</div><div className="it1">{m}</div></div></div>)}
+          {(d.noTeacher||[]).map((t,i)=><div className="item-row" key={'t'+i}>
+            <div className="itx"><div className="it2">Subject Teachers</div><div className="it1">{t} has no teacher</div></div></div>)}
+        </div>}
+      </FoldCard>
+    </div>}
+  </div>);
+}
+function DispatchView({me}){
+  const {own,exams}=useMySections(me);
+  const openExams=exams.filter(e=>e.dispatch);
+  const [exam,setExam]=useState(''),[pick,setPick]=useState('');
+  useEffect(()=>{if(!exam&&openExams.length)setExam(openExams[0].id);},[openExams.length]);
+  useEffect(()=>{if(!pick&&own.length)setPick(own[0].cls+'|'+own[0].sec);},[own.length]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const arg=useMemo(()=>(exam&&cls)?{exam,cls,sec}:null,[exam,cls,sec]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getDispatch',[me.token,arg],!!(exam&&cls));
+  const [pend,setPend]=useState({}),[busy,setBusy]=useState(false),[msg,setMsg]=useState(null);
+  useEffect(()=>{setPend({});setMsg(null);},[exam,pick]);
+  const rows=(d&&d.rows)||[];
+  const isOn=r=>pend[r.rowNum]!==undefined?pend[r.rowNum]:!!r.tick;
+  const changed=rows.filter(r=>pend[r.rowNum]!==undefined&&pend[r.rowNum]!==!!r.tick);
+  const count=changed.length; useDirty(count);
+  const stage=(r,v)=>setPend(p=>{const n={...p};if(v===!!r.tick)delete n[r.rowNum];else n[r.rowNum]=v;return n;});
+  const setAll=v=>setPend(p=>{const n={...p};rows.forEach(r=>{if(v===!!r.tick)delete n[r.rowNum];else n[r.rowNum]=v;});return n;});
+  const save=async()=>{
+    if(!count||busy)return;
+    setBusy(true);setMsg({kind:'dirty',text:'Saving...'});
+    const r=await stfSave('stf_saveDispatch',me.token,{exam,cls,sec,
+      records:changed.map(x=>({rowNum:x.rowNum,reg:x.reg,value:pend[x.rowNum]}))},'Dispatch '+exam+' '+cls);
+    setBusy(false);
+    if(!r||!r.success){setMsg({kind:'error',text:(r&&r.error)||'Save failed'});return;}
+    setPend({});
+    if(r.queued){setMsg({kind:'dirty',text:'Saved on this phone'});toast('info','Saved offline.');}
+    else setMsg({kind:'saved',text:(r.saved||0)+' tick(s) saved'});
+    swrDrop('stf_getDispatch|');refresh();
+  };
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:0}}>
+        <select value={exam} onChange={e=>setExam(e.target.value)} style={{flex:1,minWidth:150}}>
+          <option value="">Exam</option>
+          {openExams.map(e=><option key={e.id} value={e.id}>{e.id}{e.name?' - '+e.name:''}</option>)}
+        </select>
+        <SectionSelect list={own} value={pick} onChange={setPick} placeholder="My class" />
+      </div>
+      {!own.length&&<div className="warn-box" style={{marginTop:8}}>Only a class teacher can dispatch results.</div>}
+      {!openExams.length&&<div className="warn-box" style={{marginTop:8}}>No exam is open for result dispatch.</div>}
+    </div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&exam&&cls&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&<div className="card">
+      <div className="card-title"><i className="fas fa-paper-plane"></i> {d.examName}
+        <span className="pill">{d.cls}{d.sec?'-'+d.sec:''}</span></div>
+      <div className="filter-bar">
+        <button className="btn btn-secondary" disabled={!rows.length} onClick={()=>setAll(true)}>Tick all</button>
+        <button className="btn btn-secondary" disabled={!rows.length} onClick={()=>setAll(false)}>Untick all</button>
+        <button className="btn btn-secondary" onClick={refresh}><i className="fas fa-sync"></i></button>
+      </div>
+      {!rows.length&&<div className="empty">No students.</div>}
+      {rows.map(r=><div className="item-row" key={r.rowNum}>
+        <div className="itx"><div className="it1">{r.roll?r.roll+'. ':''}{r.name}</div><div className="it2">{r.reg}</div></div>
+        <div className="irt"><button className={'stbtn '+(isOn(r)?'p on':'')} onClick={()=>stage(r,!isOn(r))}>
+          <i className={'fas '+(isOn(r)?'fa-check':'fa-minus')}></i></button></div>
+      </div>)}
+      <div className="grid-note">Tick writes <b>Yes</b>, untick clears the cell.</div>
+      <SaveBar count={count} busy={busy} onSave={save} onDiscard={()=>{setPend({});setMsg(null);}} msg={msg} />
+    </div>}
+  </div>);
+}
+function SyllabusView({me}){
+  const {all}=useMySections(me);
+  const [pick,setPick]=useState('');
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  const parts=pick?pick.split('|'):[];
+  const arg=useMemo(()=>parts[0]?{cls:parts[0],sec:parts[1]||''}:null,[pick]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getSyllabus',[me.token,arg],!!arg);
+  const rows=(d&&d.rows)||[], bySub={};
+  rows.forEach(r=>{const k=r.subject||'General';(bySub[k]=bySub[k]||[]).push(r);});
+  return (<div>
+    <div className="card"><div className="filter-bar" style={{marginBottom:0}}>
+      <SectionSelect list={all} value={pick} onChange={setPick} />
+      <button className="btn btn-secondary" disabled={!arg} onClick={refresh}><i className="fas fa-sync"></i></button>
+    </div></div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&arg&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&!rows.length&&<div className="card empty">No syllabus rows for this class.</div>}
+    {Object.keys(bySub).map((s,i)=><FoldCard key={s} title={s} icon="fa-book" badge={bySub[s].length} open={i===0}>
+      {bySub[s].map(r=><div className="item-row" key={r.rowNum}>
+        <div className="itx"><div className="it1">{r.unit||'—'}</div>{r.desc&&<div className="it2">{r.desc}</div>}</div>
+        <div className="irt">{r.hours&&<span className="chip">{r.hours} hrs</span>}
+          {r.status&&<span className="save-badge saved">{r.status}</span>}</div>
+      </div>)}
+    </FoldCard>)}
+  </div>);
+}
+function LessonsView({me}){
+  const {all}=useMySections(me);
+  const [pick,setPick]=useState('');
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  const parts=pick?pick.split('|'):[];
+  const arg=useMemo(()=>parts[0]?{cls:parts[0],sec:parts[1]||''}:null,[pick]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getLessons',[me.token,arg],!!arg);
+  const [pend,setPend]=useState({}),[busy,setBusy]=useState(false),[msg,setMsg]=useState(null);
+  useEffect(()=>{setPend({});setMsg(null);},[pick]);
+  const rows=(d&&d.rows)||[];
+  const val=(r,f)=>{const k=r.rowNum+'|'+f;return pend[k]!==undefined?pend[k]:String(r[f]||'');};
+  const dirty=(r,f)=>{const k=r.rowNum+'|'+f;return pend[k]!==undefined&&pend[k]!==String(r[f]||'');};
+  const changedRows=[...new Set(Object.keys(pend).map(k=>k.split('|')[0]))].filter(rn=>{
+    const r=rows.find(x=>String(x.rowNum)===rn);return r&&(dirty(r,'status')||dirty(r,'taught'));});
+  const count=changedRows.length; useDirty(count);
+  const stage=(r,f,v)=>setPend(p=>{const n={...p},k=r.rowNum+'|'+f;
+    if(String(v)===String(r[f]||''))delete n[k];else n[k]=String(v);return n;});
+  const save=async()=>{
+    if(!count||busy)return;
+    setBusy(true);setMsg({kind:'dirty',text:'Saving...'});
+    const records=changedRows.map(rn=>{const o={rowNum:Number(rn)};
+      ['status','taught'].forEach(f=>{const k=rn+'|'+f;if(pend[k]!==undefined)o[f]=pend[k];});return o;});
+    const r=await stfSave('stf_saveLessonStatus',me.token,{records},'Lesson status');
+    setBusy(false);
+    if(!r||!r.success){setMsg({kind:'error',text:(r&&r.error)||'Save failed'});return;}
+    setPend({});
+    if(r.queued){setMsg({kind:'dirty',text:'Saved on this phone'});toast('info','Saved offline.');}
+    else setMsg({kind:'saved',text:(r.saved||0)+' field(s) saved'});
+    swrDrop('stf_getLessons|');refresh();
+  };
+  return (<div>
+    <div className="card"><div className="filter-bar" style={{marginBottom:0}}>
+      <SectionSelect list={all} value={pick} onChange={setPick} />
+      <button className="btn btn-secondary" disabled={!arg} onClick={refresh}><i className="fas fa-sync"></i></button>
+    </div></div>
+    {d&&!d.canStatus&&!d.canTaught&&<div className="warn-box">{d.needs}</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&arg&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&!rows.length&&<div className="card empty">No lesson plans for this class.</div>}
+    {rows.length>0&&<div className="card">
+      <div className="card-title"><i className="fas fa-clipboard-list"></i> {rows.length} lesson(s)</div>
+      {rows.map(r=><div key={r.rowNum} style={{padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+        <div className="it1">{r.unit||'—'}</div>
+        <div className="it2">{r.subject}{r.date?' · planned '+r.date:''}</div>
+        <div className="filter-bar" style={{marginTop:8,marginBottom:0}}>
+          {d.canStatus&&<select value={val(r,'status')} style={{flex:1,minWidth:130}} onChange={e=>stage(r,'status',e.target.value)}>
+            <option value="">Status</option>
+            {['Planned','Taught','Skipped','Postponed'].map(x=><option key={x} value={x}>{x}</option>)}
+            {val(r,'status')&&['Planned','Taught','Skipped','Postponed'].indexOf(val(r,'status'))<0&&
+              <option value={val(r,'status')}>{val(r,'status')}</option>}
+          </select>}
+          {d.canTaught&&<input type="date" value={val(r,'taught')} style={{flex:1,minWidth:140}} onChange={e=>stage(r,'taught',e.target.value)} />}
+          {(dirty(r,'status')||dirty(r,'taught'))&&<span className="pill">new</span>}
+        </div>
+      </div>)}
+      <SaveBar count={count} busy={busy} onSave={save} onDiscard={()=>{setPend({});setMsg(null);}} msg={msg} />
+    </div>}
+  </div>);
+}
+function HomeworkAdd({me,cls,sec,onClose,onDone}){
+  const [f,setF]=useState({subject:'',title:'',desc:'',due:''}),[busy,setBusy]=useState(false);
+  const set=(k,v)=>setF(o=>({...o,[k]:v}));
+  const save=async()=>{
+    if(!f.title.trim()){toast('warning','Enter a homework title');return;}
+    setBusy(true);
+    const r=await stfSave('stf_addHomework',me.token,{cls,sec,subject:f.subject,title:f.title,
+      desc:f.desc,due:f.due,assigned:localISO()},'Homework '+cls);
+    setBusy(false);
+    if(r&&r.success){toast('success',r.queued?'Saved offline':'Homework added');onDone();}
+    else Swal.fire({icon:'error',title:'Not saved',text:(r&&r.error)||'Failed'});
+  };
+  return (<div className="modal-back" onClick={onClose}>
+    <div className="modal-box" onClick={e=>e.stopPropagation()}>
+      <div className="modal-head"><b>Add homework — {cls}{sec?'-'+sec:''}</b>
+        <button className="btn-icon" onClick={onClose}><i className="fas fa-times"></i></button></div>
+      <div className="modal-body">
+        <div className="fg"><label>Subject</label><input type="text" value={f.subject} onChange={e=>set('subject',e.target.value)} /></div>
+        <div className="fg"><label>Title *</label><input type="text" value={f.title} onChange={e=>set('title',e.target.value)} /></div>
+        <div className="fg"><label>Detail</label><textarea rows="3" value={f.desc} onChange={e=>set('desc',e.target.value)} /></div>
+        <div className="fg"><label>Due date</label><input type="date" value={f.due} onChange={e=>set('due',e.target.value)} /></div>
+      </div>
+      <div className="modal-foot">
+        <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn btn-success" disabled={busy} onClick={save}><i className="fas fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>);
+}
+function HomeworkView({me}){
+  const {all}=useMySections(me);
+  const [pick,setPick]=useState(''),[add,setAdd]=useState(false);
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const arg=useMemo(()=>cls?{cls,sec}:null,[cls,sec]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getHomework',[me.token,arg],!!arg);
+  const rows=(d&&d.rows)||[];
+  return (<div>
+    <div className="card"><div className="filter-bar" style={{marginBottom:0}}>
+      <SectionSelect list={all} value={pick} onChange={setPick} />
+      <button className="btn btn-success" disabled={!cls} onClick={()=>setAdd(true)}><i className="fas fa-plus"></i> Add</button>
+      <button className="btn btn-secondary" disabled={!arg} onClick={refresh}><i className="fas fa-sync"></i></button>
+    </div></div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&arg&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&!rows.length&&<div className="card empty">No homework for this class.</div>}
+    {rows.length>0&&<div className="card">
+      <div className="card-title"><i className="fas fa-house"></i> {rows.length} homework</div>
+      {rows.map(r=><div className="item-row" key={r.rowNum}>
+        <div className="itx"><div className="it1">{r.title||'—'}</div>
+          <div className="it2">{r.subject}{r.due?' · due '+r.due:''}{r.dueBs?' ('+r.dueBs+')':''}</div>
+          {r.desc&&<div className="it2">{r.desc}</div>}</div>
+        <div className="irt">{r.status&&<span className="chip">{r.status}</span>}</div>
+      </div>)}
+    </div>}
+    {add&&<HomeworkAdd me={me} cls={cls} sec={sec} onClose={()=>setAdd(false)}
+      onDone={()=>{setAdd(false);swrDrop('stf_getHomework|');refresh();}} />}
+  </div>);
+}
+function TestsView({me}){
+  const {all}=useMySections(me);
+  const [pick,setPick]=useState(''),[testId,setTestId]=useState('');
+  useEffect(()=>{if(!pick&&all.length)setPick(all[0].cls+'|'+all[0].sec);},[all.length]);
+  useEffect(()=>{setTestId('');},[pick]);
+  const parts=pick?pick.split('|'):[], cls=parts[0]||'', sec=parts[1]||'';
+  const tArg=useMemo(()=>cls?{cls,sec}:null,[cls,sec]);
+  const tests=useSWR('stf_getClassTests',[me.token,tArg],!!cls);
+  const list=(tests.data&&tests.data.rows)||[];
+  const mArg=useMemo(()=>(testId&&cls)?{testId,cls,sec}:null,[testId,cls,sec]);
+  const {data:d,error,loading,refresh}=useSWR('stf_getTestMarks',[me.token,mArg],!!(testId&&cls));
+  const [pend,setPend]=useState({}),[busy,setBusy]=useState(false),[msg,setMsg]=useState(null);
+  useEffect(()=>{setPend({});setMsg(null);},[testId]);
+  const students=(d&&d.students)||[];
+  const val=s=>pend[s.reg]!==undefined?pend[s.reg]:String(s.mark||'');
+  const bad=s=>{const v=val(s);return v!==''&&!isNumStr(v)&&!/^ab$/i.test(v);};
+  const badCount=students.filter(bad).length;
+  const changed=students.filter(s=>pend[s.reg]!==undefined&&pend[s.reg]!==String(s.mark||''));
+  const count=changed.length; useDirty(count);
+  const stage=(s,v)=>setPend(p=>{const n={...p};
+    if(String(v)===String(s.mark||''))delete n[s.reg];else n[s.reg]=String(v);return n;});
+  const save=async()=>{
+    if(!count||busy)return;
+    if(badCount){toast('warning',badCount+' value(s) invalid');return;}
+    setBusy(true);setMsg({kind:'dirty',text:'Saving...'});
+    const r=await stfSave('stf_saveTestMarks',me.token,{testId,cls,sec,
+      records:changed.map(s=>({rowNum:s.rowNum,reg:s.reg,value:val(s)}))},'Test marks '+testId);
+    setBusy(false);
+    if(!r||!r.success){setMsg({kind:'error',text:(r&&r.error)||'Save failed'});return;}
+    setPend({});
+    if(r.queued){setMsg({kind:'dirty',text:'Saved on this phone'});toast('info','Saved offline.');}
+    else setMsg({kind:'saved',text:(r.saved||0)+' mark(s) saved'});
+    swrDrop('stf_getTestMarks|');refresh();
+  };
+  const test=list.find(t=>t.id===testId);
+  return (<div>
+    <div className="card">
+      <div className="filter-bar" style={{marginBottom:8}}>
+        <SectionSelect list={all} value={pick} onChange={setPick} />
+        <button className="btn btn-secondary" disabled={!cls} onClick={()=>{tests.refresh();refresh();}}><i className="fas fa-sync"></i></button>
+      </div>
+      <select value={testId} onChange={e=>setTestId(e.target.value)} style={{width:'100%'}}>
+        <option value="">{list.length?'Select a test':'No test for this class'}</option>
+        {list.map(t=><option key={t.id} value={t.id}>{t.title||t.id}{t.subject?' · '+t.subject:''}{t.date?' · '+t.date:''}</option>)}
+      </select>
+    </div>
+    {tests.error&&<div className="bad-box">{tests.error}</div>}
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&testId&&<div className="card empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&<div className="card">
+      <div className="card-title"><i className="fas fa-flask"></i> {test?(test.title||test.id):testId}
+        {test&&test.fm&&<span className="pill">FM {test.fm}</span>}</div>
+      {!students.length&&<div className="empty">No students.</div>}
+      {students.map(s=><div className="mkrow" key={s.reg}>
+        <span className="roll">{s.roll||'-'}</span>
+        <span className="nm">{s.name}<div className="rg">{s.reg}</div></span>
+        <input className={'mkin'+(bad(s)?' bad':'')+(pend[s.reg]!==undefined&&pend[s.reg]!==String(s.mark||'')?' dirty':'')}
+          value={val(s)} inputMode="decimal" onChange={e=>stage(s,e.target.value)} />
+        <button className="btn btn-secondary abbtn" onClick={()=>stage(s,'Ab')}>Ab</button>
+      </div>)}
+      <SaveBar count={count} busy={busy} onSave={save} onDiscard={()=>{setPend({});setMsg(null);}} msg={msg} />
+    </div>}
+  </div>);
+}
+function PeriodsView({me}){
+  const {data:d,error,loading,refresh}=useSWR('stf_getMyPeriods',[me.token]);
+  const days=(d&&d.days)||[], total=days.reduce((n,x)=>n+x.periods.length,0);
+  return (<div className="card">
+    <div className="card-title"><i className="fas fa-clock"></i> My week
+      <span className="pill">{total} period(s)</span><span style={{flex:1}}></span>
+      <button className="mini" onClick={refresh}><i className="fas fa-sync"></i></button></div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&<div className="empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&!total&&<div className="empty">No period is assigned to your name in Time Table.</div>}
+    {days.filter(x=>x.periods.length).map(x=><div className="day-block" key={x.day}>
+      <h4>{x.day} · {x.periods.length}</h4>
+      {x.periods.map((p,i)=><div className="period-row" key={i}>
+        <span className="pn">{p.period||i+1}</span>
+        <span className="pt">{p.subject||'—'}<div className="it2">{p.cls}{p.sec?'-'+p.sec:''}</div></span>
+        <span className="pm">{p.start}{p.end?'–'+p.end:''}</span></div>)}
+    </div>)}
+  </div>);
+}
+function FeedView({me,fn,icon,emptyText}){
+  const {data:d,error,loading,refresh}=useSWR(fn,[me.token]);
+  const rows=(d&&d.rows)||[];
+  const [openId,setOpenId]=useState('');
+  return (<div className="card">
+    <div className="card-title"><i className={'fas '+icon}></i> {rows.length} item(s)
+      <span style={{flex:1}}></span><button className="mini" onClick={refresh}><i className="fas fa-sync"></i></button></div>
+    {error&&<div className="bad-box">{error}</div>}
+    {loading&&!d&&<div className="empty"><i className="fas fa-spinner fa-spin"></i> Loading...</div>}
+    {d&&!rows.length&&<div className="empty">{emptyText}</div>}
+    {rows.map(r=>{
+      const id=r.id||r.title;
+      return (<div key={id} style={{padding:'10px 0',borderBottom:'1px solid var(--border)'}}>
+        <div className="filter-bar" style={{marginBottom:4}}>
+          {r.pin==='Yes'&&<i className="fas fa-thumbtack" style={{color:'var(--primary)'}}></i>}
+          <b style={{fontSize:13.5,flex:1,minWidth:0}}>{r.title}</b>
+          {r.priority&&<span className="chip">{r.priority}</span>}
+        </div>
+        <BsTag label={r.dateLabel} ad={r.date} bs={r.bs} />
+        {(r.cls||r.audience)&&<div className="it2">{r.audience}{r.cls?' · '+r.cls+(r.sec?'-'+r.sec:''):''}</div>}
+        {openId===id&&<div style={{fontSize:13,lineHeight:1.55,whiteSpace:'pre-wrap',marginTop:6}}>{r.message}</div>}
+        <button className="mini" style={{marginTop:6}} onClick={()=>setOpenId(openId===id?'':id)}>
+          {openId===id?'Hide':'Read'}</button>
+      </div>);
+    })}
+  </div>);
+}
+function NoticesView({me}){return <FeedView me={me} fn="stf_getNotices" icon="fa-bullhorn" emptyText="No notice for you." />;}
+function EventsView({me}){return <FeedView me={me} fn="stf_getEvents" icon="fa-cake-candles" emptyText="No event for you." />;}
+function SyncView({me,onSynced}){
+  const info=useSWR('stf_getSyncInfo',[me.token]);
+  const [qn,setQn]=useState(Queue.count()),[busy,setBusy]=useState(false);
+  useEffect(()=>{const h=()=>setQn(Queue.count());
+    window.addEventListener('stf-queue',h);return ()=>window.removeEventListener('stf-queue',h);},[]);
+  const items=Queue.read();
+  const flush=async()=>{
+    if(!items.length){toast('info','Nothing to sync');return;}
+    if(!navigator.onLine){toast('warning','You are offline');return;}
+    setBusy(true);
+    const r=await stfFlush(me.token).catch(e=>({done:0,error:e.message}));
+    setBusy(false);setQn(Queue.count());
+    if(r.done){toast('success',r.done+' change(s) synced');swrDrop();if(onSynced)onSynced();}
+    if(r.error)Swal.fire({icon:'error',title:'Sync problem',text:r.error});
+  };
+  const discard=async()=>{
+    const c=await Swal.fire({icon:'warning',title:'Discard '+items.length+' queued change(s)?',
+      showCancelButton:true,confirmButtonText:'Discard',confirmButtonColor:'#e74c3c'});
+    if(!c.isConfirmed)return;
+    Queue.clear();setQn(0);toast('success','Queue cleared');
+  };
+  const cal=(info.data&&info.data.calendar)||{};
+  return (<div>
+    <div className="card">
+      <div className="card-title"><i className="fas fa-cloud-arrow-up"></i> Offline queue
+        <span className={'save-badge '+(qn?'dirty':'saved')}>{qn}</span></div>
+      <div className="filter-bar">
+        <button className="btn btn-success" disabled={busy||!qn} onClick={flush}><i className="fas fa-rotate"></i> Sync now</button>
+        <button className="btn btn-secondary" disabled={busy||!qn} onClick={discard}><i className="fas fa-trash"></i> Discard</button>
+        <button className="btn btn-secondary" onClick={()=>info.refresh()}><i className="fas fa-sync"></i></button>
+      </div>
+      {!qn&&<div className="ok-box" style={{margin:0}}>Everything is synced.</div>}
+      {items.map(x=><div className="queue-item" key={x.id}>
+        <i className="fas fa-clock" style={{color:'var(--warning)',marginTop:2}}></i>
+        <div style={{flex:1,minWidth:0}}><div className="it1">{x.label}</div>
+          <div className="it2">{new Date(x.at).toLocaleString()}</div></div>
+      </div>)}
+      <div className="grid-note">Changes made without a connection are stored on this phone and sent automatically when it returns.</div>
+    </div>
+    <div className="card">
+      <div className="card-title"><i className="fas fa-calendar-days"></i> Nepali calendar</div>
+      {info.error&&<div className="bad-box">{info.error}</div>}
+      {info.data&&<div>
+        <div className="grid-note"><b>AD to BS</b> covers <b>{cal.min||'—'}</b> to <b>{cal.max||'—'}</b> ({cal.count||0} days).</div>
+        <div className="grid-note">Today: <BsTag label={info.data.today} /></div>
+        <div className="grid-note">Server time: {info.data.serverTime}</div>
+        {!cal.count&&<div className="warn-box">The AD to BS sheet is empty, so only AD dates show.</div>}
+      </div>}
+    </div>
+  </div>);
+}
+function App(){
+  const [me,setMe]=useState(()=>Session.read());
+  const [tab,setTab]=useState('dashboard');
+  const [screen,setScreen]=useState(null);
+  const [screenArg,setScreenArg]=useState('');
+  const [dark,setDark]=useLocal('STF_DARK',true);
+  const [online,setOnline]=useState(navigator.onLine);
+  const [qn,setQn]=useState(Queue.count());
+  const [gear,setGear]=useState(false);
+  const [tick,setTick]=useState(0);
+  useEffect(()=>{
+    document.body.classList.toggle('dark-mode',!!dark);
+    const m=document.querySelector('meta[name=theme-color]');
+    if(m)m.setAttribute('content',dark?'#161b22':'#2c3e50');
+  },[dark]);
+  useEffect(()=>{
+    const up=()=>setOnline(true),down=()=>setOnline(false),q=()=>setQn(Queue.count());
+    const lost=()=>{Session.clear();setMe(null);setScreen(null);setScreenArg('');setTab('dashboard');};
+    window.addEventListener('online',up);window.addEventListener('offline',down);
+    window.addEventListener('stf-queue',q);window.addEventListener('stf-session-lost',lost);
+    return ()=>{window.removeEventListener('online',up);window.removeEventListener('offline',down);
+      window.removeEventListener('stf-queue',q);window.removeEventListener('stf-session-lost',lost);};
+  },[]);
+  useEffect(()=>{
+    if(!me||!me.token||!online||!Queue.count())return;
+    stfFlush(me.token).then(r=>{if(r.done){toast('success',r.done+' offline change(s) synced');swrDrop();setTick(t=>t+1);}}).catch(()=>{});
+  },[online,me&&me.token,qn]);
+  const open=async(id,arg)=>{if(!(await confirmLeave()))return;setScreenArg(arg||'');setScreen(id);setTab('more');};
+  const back=async()=>{if(!(await confirmLeave()))return;setScreen(null);setScreenArg('');};
+  const switchTab=async t=>{if(!(await confirmLeave()))return;setTab(t);
+    if(t==='dashboard'){setScreen(null);setScreenArg('');}};
+  const logout=async()=>{
+    if(!(await confirmLeave()))return;
+    const c=await Swal.fire({icon:'question',title:'Log out?',showCancelButton:true,confirmButtonText:'Logout'});
+    if(!c.isConfirmed)return;
+    if(me&&me.token)gsRun('stf_logout',me.token).catch(()=>{});
+    Session.clear();setMe(null);setScreen(null);setScreenArg('');setTab('dashboard');setGear(false);
+  };
+  if(!me)return <LoginScreen onLogin={r=>{
+    const s={token:r.token,name:r.name,role:r.role,own:r.own||[],emp:r.emp||''};
+    Session.write(s);setMe(s);swrDrop();setTab('dashboard');setScreen(null);setScreenArg('');setTick(t=>t+1);
+  }} />;
+  const roleLine=(me.own&&me.own.length)
+    ?'Class teacher - '+me.own.map(o=>o.cls+(o.sec?'-'+o.sec:'')).join(', ')
+    :(me.role||'Subject teacher');
+  const cur=MORE_ITEMS.find(x=>x.id===screen);
+  const withSave=EDITABLE.indexOf(screen)>=0;
+  const renderScreen=()=>{
+    const k=(screen||'dashboard')+'_'+tick+'_'+(screenArg||'');
+    switch(screen){
+      case 'attendance':return <AttendanceView key={k} me={me} />;
+      case 'students':return <StudentsView key={k} me={me} go={open} />;
+      case 'detail':return <DetailView key={k} me={me} initialReg={screenArg} />;
+      case 'marks':return <MarksView key={k} me={me} />;
+      case 'tabulation':return <TabulationView key={k} me={me} />;
+      case 'dispatch':return <DispatchView key={k} me={me} />;
+      case 'syllabus':return <SyllabusView key={k} me={me} />;
+      case 'lessons':return <LessonsView key={k} me={me} />;
+      case 'homework':return <HomeworkView key={k} me={me} />;
+      case 'tests':return <TestsView key={k} me={me} />;
+      case 'periods':return <PeriodsView key={k} me={me} />;
+      case 'notices':return <NoticesView key={k} me={me} />;
+      case 'events':return <EventsView key={k} me={me} />;
+      case 'sync':return <SyncView key={k} me={me} onSynced={()=>{swrDrop();setTick(t=>t+1);}} />;
+      default:return <DashboardView key={k} me={me} go={open} />;
+    }
+  };
+  return (<div className="app">
+    <div className="hdr">
+      <StaffAvatar me={me} />
+      <div className="htx"><div className="h1">{me.name}</div><div className="h2">{roleLine}</div></div>
+      <button className="iconbtn" onClick={()=>open('sync')} title="Sync">
+        <i className="fas fa-rotate"></i>{qn>0&&<span className="qbadge">{qn}</span>}</button>
+      <button className="iconbtn" onClick={()=>setGear(true)} title="Settings"><i className="fas fa-gear"></i></button>
+    </div>
+    {!online&&<div className="offline-bar"><i className="fas fa-wifi"></i> Offline — changes are saved on this phone and will sync.</div>}
+    {online&&qn>0&&<div className="offline-bar"><i className="fas fa-cloud-arrow-up"></i> {qn} change(s) waiting to sync.</div>}
+    {tab==='more'&&screen&&<div className="subhdr">
+      <button className="iconbtn" onClick={back}><i className="fas fa-arrow-left"></i></button>
+      <span className="stitle">{cur?cur.label:''}</span></div>}
+    <div className={'content'+(withSave?' with-save':'')}>
+      <div className="wrap">
+        {tab==='dashboard'&&renderScreen()}
+        {tab==='more'&&screen&&renderScreen()}
+        {tab==='more'&&!screen&&<div>
+          {MORE.map(g=><div key={g.group}>
+            <div className="more-group">{g.group}</div>
+            <div className="more-grid">
+              {g.items.map(it=><div key={it.id} className="tile" onClick={()=>open(it.id)}>
+                <i className={'fas '+it.icon}></i><span>{it.label}</span>
+                {it.id==='sync'&&qn>0&&<span className="tbadge">{qn}</span>}</div>)}
+            </div>
+          </div>)}
+          <div className="more-group">Session</div>
+          <div className="more-grid">
+            <div className="tile" onClick={()=>setDark(d=>!d)}>
+              <i className={'fas '+(dark?'fa-sun':'fa-moon')}></i><span>{dark?'Light mode':'Dark mode'}</span></div>
+            <div className="tile" onClick={logout}>
+              <i className="fas fa-right-from-bracket"></i><span>Logout</span></div>
+          </div>
+          <div className="grid-note" style={{textAlign:'center',marginTop:16}}>Signed in as <b>{me.name}</b></div>
+        </div>}
+      </div>
+    </div>
+    <div className="tabbar">
+      <button className={tab==='dashboard'?'on':''} onClick={()=>switchTab('dashboard')}>
+        <i className="fas fa-house"></i><span>Dashboard</span></button>
+      <button className={tab==='more'?'on':''} onClick={()=>switchTab('more')}>
+        <i className="fas fa-table-cells-large"></i><span>More</span></button>
+    </div>
+    {gear&&<div className="modal-back" onClick={()=>setGear(false)}>
+      <div className="modal-box" style={{width:340}} onClick={e=>e.stopPropagation()}>
+        <div className="modal-head"><b>Settings</b>
+          <button className="btn-icon" onClick={()=>setGear(false)}><i className="fas fa-times"></i></button></div>
+        <div className="modal-body">
+          <div className="more-grid" style={{gridTemplateColumns:'repeat(2,1fr)'}}>
+            <div className="tile" onClick={()=>setDark(d=>!d)}>
+              <i className={'fas '+(dark?'fa-sun':'fa-moon')}></i><span>{dark?'Light mode':'Dark mode'}</span></div>
+            <div className="tile" onClick={()=>{swrDrop();setTick(t=>t+1);setGear(false);toast('success','Refreshed');}}>
+              <i className="fas fa-rotate"></i><span>Refresh all</span></div>
+            <div className="tile" onClick={()=>{setGear(false);open('sync');}}>
+              <i className="fas fa-cloud-arrow-up"></i><span>Sync{qn?' ('+qn+')':''}</span></div>
+            <div className="tile" onClick={logout}>
+              <i className="fas fa-right-from-bracket"></i><span>Logout</span></div>
+          </div>
+        </div>
+      </div>
+    </div>}
+  </div>);
+}
+class ErrorBoundary extends React.Component{
+  constructor(p){super(p);this.state={err:null};}
+  static getDerivedStateFromError(e){return {err:e};}
+  componentDidCatch(e,i){try{console.error(e,i);}catch(x){}}
+  render(){
+    if(this.state.err)return (<div style={{padding:20}}><div className="card">
+      <div className="card-title"><i className="fas fa-triangle-exclamation"></i> Something went wrong</div>
+      <div className="bad-box">{String((this.state.err&&this.state.err.message)||this.state.err)}</div>
+      <button className="btn" onClick={()=>location.reload()}><i className="fas fa-rotate"></i> Reload</button>
+    </div></div>);
+    return this.props.children;
+  }
+}
+(function(){
+  const root=document.getElementById('root');
+  if(!root)return;
+  if(!window.React||!window.ReactDOM){
+    root.innerHTML='<div style="padding:26px;font-family:Segoe UI,Arial">Libraries did not load. Check the connection and reload.</div>';
+    return;
+  }
+  ReactDOM.createRoot(root).render(<ErrorBoundary><App /></ErrorBoundary>);
 })();
 </script>
 </body>
