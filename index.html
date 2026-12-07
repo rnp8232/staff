@@ -299,7 +299,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 const {useState,useEffect,useRef,useCallback,useMemo}=React;
 
 // >>> PASTE your Apps Script Web-app URL (ends with /exec) between the quotes <<<
-const GS_URL='https://script.google.com/macros/s/AKfycbwrPdF6YqOAAktVK-P2qTQqx2z7MdM4JUMkcGlM1AaetjVH0xxvUhy9UwC-9ZqwaDfI/exec';
+const GS_URL='https://script.google.com/macros/s/AKfycbwJXeAYSHLwDloOFdJ-toCZafT63dl-qvreBPwiHu_HYixEyl1hb24BeXi3j1t-04Swkg/exec';
 function gsRun(fn,...args){
   const lost=r=>{
     if(/session expired|please log in/i.test(String((r&&r.error)||'')))
